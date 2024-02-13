@@ -174,17 +174,20 @@ if __name__ == "__main__":
         plt.close()
 
         dderom.eval()
-        for data in test_loader:
+        for data in train_loader:
             k = np.random.randint(0, data.shape[0])
-            ts_viz, ret, ys = trainer.evaluate(ts_test, data, ts_test.shape[0], False)
+            ret = trainer.solver.integrate(
+                trainer.model.call_rom, ts_train, data[:, 0], None
+            )
             trainer.plot_training_prediction_example_modes(
-                ts_viz,
-                ys[k],
+                ts_train,
+                data[k],
                 ret[k],
                 trainer.saving_path + "/uncorrected_rom_modes_prediction_example.png",
             )
             break
 
+        dderom.train()
         trainer.train(
             ts_train,
             ts_test,

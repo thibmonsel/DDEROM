@@ -3,10 +3,13 @@ import pickle
 
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
 from jaxtyping import Float
+from scipy.integrate import solve_ivp
+from tqdm import tqdm
 
+from parametric_ks import to_tensor
 from pod_basis import PODBasis
+from torchdde import RK2, RK4
 
 
 class QuadraticGalerkinROM:
@@ -20,7 +23,7 @@ class QuadraticGalerkinROM:
     def n_modes(self):
         return self.pod_basis.n_modes
 
-    def __call__(self, t: float, z: Float[np.double, "features1 ..."]):
+    def __call__(self, t: float, z: Float[np.double, "features1 ..."], args):
         return self.linear_part(z) + self.nl_part(z)
 
     def get_z_exp(self, z):

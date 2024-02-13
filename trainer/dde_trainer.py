@@ -363,7 +363,7 @@ class DDETrainer(BaseTrainer):
             diff.T,
             extent=[0, 22, ts[-1], ts[0]],
             label="diff",
-            norm=colors.Normalize(vmin=10e-5, vmax=1.0),
+            norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),
         )
         ax2.set_xlabel("x")
         plt.colorbar(im2, ax=ax2, location="bottom")

@@ -68,7 +68,7 @@ class DDEROM(nn.Module):
             hidden_channels=depth * [width_size] + [out_size],
             activation_layer=activation,
         )
-
+        self.rom = rom
         self.linear = nn.parameter.Parameter(
             to_tensor(rom.linear_proj_op), requires_grad=False
         )
@@ -95,6 +95,10 @@ class DDEROM(nn.Module):
         r = torch.einsum("lij,bj->bli", self.nl, z_exp)
         nl_part = torch.einsum("bil,bi->bl", r, z_exp)
         return nl_part
+
+    def call_rom(self, t, z, args):
+        ret = self.linear_part(z) + self.nl_part(z)
+        return ret
 
 
 class iLEDROM(nn.Module):
