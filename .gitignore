@@ -5,7 +5,9 @@ __pycache__/
 
 # C extensions
 *.so
-
+titanic/
+ks_data/
+meta_data/
 # Distribution / packaging
 .Python
 build/

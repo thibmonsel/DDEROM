@@ -1,0 +1,389 @@
+import os
+import time
+import warnings
+from statistics import mean
+
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+import torch.nn as nn
+from matplotlib import colors
+
+from torchdde import DDESolver, Euler, TorchLinearInterpolator, ddesolve_adjoint
+from trainer.base_trainer import BaseTrainer
+
+
+class DDETrainer(BaseTrainer):
+    def __init__(
+        self, v, model, lr_init, lr_final, saving_path, solver=Euler(), create_dir=True
+    ):
+        super().__init__(model, lr_init, lr_final, saving_path)
+        self.V = v
+        self.saving_path = saving_path + "/dde"
+        delay_params = list(
+            filter(lambda kv: kv[0] in ["delays"], self.model.named_parameters())
+        )
+        nn_params = list(
+            filter(lambda kv: kv[0] not in ["delays"], self.model.named_parameters())
+        )
+        self.optimizers = torch.optim.Adam(
+            [
+                {
+                    "params": [temp[1] for temp in nn_params],
+                },
+                {
+                    "params": [temp[1] for temp in delay_params],
+                    "lr": lr_init,
+                    "weight_decay": 0.0,
+                },
+            ],
+            lr=lr_init,
+            weight_decay=10e-7,
+        )
+        self.solver = solver
+        if create_dir:
+            self.create_directories()
+
+    def create_directories(self):
+        os.makedirs(self.saving_path, exist_ok=True)
+        os.makedirs(self.saving_path + "/training")
+        os.makedirs(self.saving_path + "/delays_evolution")
+        os.makedirs(self.saving_path + "/saved_data")
+
+    def train(
+        self,
+        ts_train,
+        ts_test,
+        train_loader,
+        val_loader,
+        init_ts_length=5,
+        loss_func=nn.MSELoss(),
+        max_epochs=5000,
+        patience=10,
+        validate_every=1,
+        save_figure_every=50,
+        freeze_vf_weights=False,
+        freeze_delay_weights=False,
+        discretize_then_optimize=False,
+    ):
+        lr_multiplier = torch.exp(
+            torch.log(torch.tensor(self.lr_final / self.lr_init))
+            / (ts_train.shape[0] + 1 - init_ts_length)
+        )
+        if discretize_then_optimize:
+            print(
+                "Your are using discretize then optimize therefore you cannot learn delays"
+            )
+        losses, eval_losses, delay_values, length_traj, lr_evol = (
+            [],
+            torch.Tensor(),
+            [],
+            [],
+            [],
+        )
+        best_val_counter = 0
+        best_val_loss = torch.inf
+        for epoch in range(1, max_epochs + 1):
+            self.model.train()
+            tmp_loss = []
+            for p, data in enumerate(train_loader):
+                self.optimizers.zero_grad()
+                if freeze_vf_weights:
+                    for i, param in enumerate(self.model.parameters()):
+                        if i > 1:
+                            param.requires_grad = False
+                if freeze_delay_weights:
+                    for i, param in enumerate(self.model.parameters()):
+                        if i == 0:
+                            param.requires_grad = False
+                            break
+                t = time.time()
+                ts_eval, ret, ys = self.evaluate(
+                    ts_train,
+                    data,
+                    init_ts_length,
+                    discretize_then_optimize,
+                )
+
+                loss = loss_func(ret, ys)
+                loss.backward()
+                self.optimizers.step()
+                try:
+                    self.clamp_delays(ts_train)
+                except:
+                    pass
+
+                if epoch % save_figure_every == 0 or epoch == max_epochs - 1:
+                    print(
+                        "Epoch : {}, Step {}/{}, Length {}, Loss : {:.3e}, Tau {}, Time {}, lr {}".format(
+                            epoch,
+                            p,
+                            len(train_loader),
+                            init_ts_length,
+                            loss.item(),
+                            [d.item() for d in self.model.delays],
+                            time.time() - t,
+                            self.optimizers.param_groups[0]["lr"],
+                        )
+                    )
+                tmp_loss.append(loss.item())
+                delay_values.append(self.model.delays.clone().detach())
+                lr_evol.append(
+                    self.optimizers.param_groups[-1]["lr"].item()
+                    if type(self.optimizers.param_groups[-1]["lr"]) == torch.Tensor
+                    else self.optimizers.param_groups[-1]["lr"]
+                )
+                ### Visualization ###
+                if epoch % save_figure_every == 0 or epoch == max_epochs - 1:
+                    k = np.random.randint(0, data.shape[0])
+
+                    training_prediction_example_path = (
+                        self.saving_path + f"/training/epoch_{epoch}.png"
+                    )
+                    loss_path = self.saving_path + "/loss.png"
+                    delay_saving_path = self.saving_path + f"/delays_evolution/"
+                    lr_saving_path = self.saving_path + "/evol_lr.png"
+
+                    self.plot_training_prediction_example(
+                        ts_eval.cpu().detach().numpy(),
+                        self.V.reconstruct_one_traj(ys[k].detach().cpu().numpy()),
+                        self.V.reconstruct_one_traj(ret[k].detach().cpu().numpy()),
+                        training_prediction_example_path,
+                    )
+                    self.plot_training_prediction_example_modes(
+                        ts_eval,
+                        ys[k],
+                        ret[k],
+                        training_prediction_example_path + "_modes.png",
+                    )
+                    self.plot_loss(losses, eval_losses, length_traj, loss_path)
+                    self.plot_delay_evolution(delay_values, delay_saving_path)
+                    self.plot_lr_evol(lr_evol, lr_saving_path)
+
+                    torch.save(
+                        losses,
+                        self.saving_path + "/saved_data/last_training_loss.pt",
+                    )
+                    torch.save(
+                        eval_losses,
+                        self.saving_path + "/saved_data/last_eval_loss.pt",
+                    )
+                    torch.save(
+                        self.model.state_dict(),
+                        self.saving_path + "/saved_data/last_model.pt",
+                    )
+                    torch.save(
+                        delay_values,
+                        self.saving_path + "/saved_data/last_delay_values.pt",
+                    )
+                    torch.save(
+                        lr_evol,
+                        self.saving_path + "/saved_data/lr_evol.pt",
+                    )
+
+            if epoch % validate_every == 0:
+                tmp_eval_loss = self.validate(
+                    ts_test,
+                    val_loader,
+                    init_ts_length,
+                    discretize_then_optimize,
+                    epoch % save_figure_every == 0,
+                    loss_func,
+                )
+                mean_tmp_eval_loss = torch.mean(tmp_eval_loss)
+                eval_losses = torch.cat([eval_losses, mean_tmp_eval_loss.unsqueeze(0)])
+                if mean_tmp_eval_loss.item() < best_val_loss:
+                    best_val_loss = mean_tmp_eval_loss
+                    best_val_counter = 0
+                    torch.save(
+                        self.model.state_dict(),
+                        self.saving_path + "/saved_data/best_model.pt",
+                    )
+                else:
+                    best_val_counter += 1
+
+            if best_val_counter > patience:
+                init_ts_length += 1
+                best_val_counter = 0
+                best_val_loss = torch.inf
+                for g in self.optimizers.param_groups:
+                    g["lr"] -= (1 - lr_multiplier) * g["lr"]
+
+                torch.save(
+                    losses,
+                    self.saving_path + "/saved_data/last_training_loss.pt",
+                )
+                torch.save(
+                    self.model.state_dict(),
+                    self.saving_path + "/saved_data/last_model.pt",
+                )
+                torch.save(
+                    delay_values,
+                    self.saving_path + "/saved_data/last_delay_values.pt",
+                )
+
+                idx = (ts_train >= max(self.model.delays)).nonzero().flatten()[0]
+                if idx + init_ts_length >= ts_train.shape[0] + 1:
+                    print("Finished training, exiting")
+                    return
+
+            losses.append(mean(tmp_loss))
+            length_traj.append(init_ts_length)
+
+    def clamp_delays(self, ts):
+        exceeded_delays = self.model.delays.clone().detach() >= ts[-1]
+        if torch.any(exceeded_delays):
+            self.model.delays = torch.nn.Parameter(
+                torch.where(
+                    exceeded_delays,
+                    ts[-2],
+                    self.model.delays,
+                )
+            )
+            print(
+                "Gradient descent wants to increase the delay to the value ts[-1] which is impossible, exiting training"
+            )
+            warnings.warn(
+                "Gradient descent wants to increase the delay to the value ts[-1] which is impossible, exiting training"
+            )
+            exit()
+
+        exceeded_delays2 = self.model.delays.clone().detach() < ts[1] - ts[0]
+        if torch.any(exceeded_delays2):
+            self.model.delays = torch.nn.Parameter(
+                torch.where(
+                    exceeded_delays2,
+                    ts[1] - ts[0],
+                    self.model.delays,
+                )
+            )
+            print(
+                "Gradient descent wants to descrease the delay to its min limit ie dt, we set it to dt"
+            )
+            warnings.warn(
+                "Gradient descent wants to descrease the delay to its min limit ie dt, we set it to dt"
+            )
+            exit()
+
+    def evaluate(self, ts, data, init_ts_length, discretize_then_optimize):
+        if discretize_then_optimize:
+            dde_solver = DDESolver(self.solver, self.model.delays)
+
+        idx = (ts > max(self.model.delays) + (ts[1] - ts[0])).nonzero().flatten()[0] + 1
+        ts_history_train, ts_train = (
+            ts[:idx],
+            ts[idx - 1 : idx + init_ts_length],
+        )
+        ys_history, ys = (
+            data[:, :idx],
+            data[:, idx - 1 : idx + init_ts_length],
+        )
+        history_interpolator = TorchLinearInterpolator(ts_history_train, ys_history)
+        history_function = lambda t: history_interpolator(t)
+
+        if discretize_then_optimize:
+            self.model.delays.requires_grad = False
+            ret, _ = dde_solver.integrate(self.model, ts_train, history_function, None)
+        else:
+            ret = ddesolve_adjoint(
+                history_function, self.model, ts_train, None, self.solver
+            )
+        return ts_train, ret, ys
+
+    def validate(
+        self,
+        ts_val,
+        val_loader,
+        init_ts_length,
+        discretize_then_optimize,
+        plot_last_test_batch,
+        loss_func=nn.MSELoss(),
+    ):
+        eval_losses = []
+        self.model.eval()
+        for i, eval_data in enumerate(val_loader):
+            ts_eval, ret, ys = self.evaluate(
+                ts_val, eval_data, init_ts_length, discretize_then_optimize
+            )
+
+            loss = loss_func(ret, ys)
+            eval_losses.append(loss.item())
+            if plot_last_test_batch:
+                k = torch.randint(high=ys.shape[0], size=())
+                saving_path = self.saving_path + f"/last_test_pred_batch{i}.png"
+                self.plot_training_prediction_example(
+                    ts_eval.cpu().detach().numpy(),
+                    self.V.reconstruct_one_traj(ys[k].cpu().detach().numpy()),
+                    self.V.reconstruct_one_traj(ret[k].cpu().detach().numpy()),
+                    saving_path,
+                )
+                self.plot_training_prediction_example_modes(
+                    ts_eval, ys[k], ret[k], saving_path + "_modes.png"
+                )
+        return torch.tensor(eval_losses)
+
+    @staticmethod
+    def plot_delay_evolution(delays, saving_path):
+        tmp_delays = torch.stack(delays)
+        for i in range(tmp_delays.shape[1]):
+            plt.plot(
+                range(tmp_delays.shape[0]),
+                tmp_delays[:, i].cpu().detach().numpy(),
+            )
+            plt.xlabel("steps")
+            plt.ylabel(f"Delay #{i} ")
+            plt.savefig(saving_path + f"delays_{i}.png", bbox_inches="tight", dpi=100)
+            plt.close()
+
+    @staticmethod
+    def plot_lr_evol(lr_evol, saving_path):
+        plt.plot(
+            lr_evol,
+        )
+        plt.xlabel("steps")
+        plt.ylabel("lr")
+        plt.savefig(saving_path, bbox_inches="tight", dpi=100)
+        plt.close()
+
+    @staticmethod
+    def plot_training_prediction_example(ts, y_truth, y_pred, saving_path):
+        diff = np.abs(y_truth - y_pred)
+        fig, (ax0, ax1, ax2) = plt.subplots(1, 3)
+        im0 = ax0.imshow(
+            y_pred.T, extent=[0, 22, ts[-1], ts[0]], label="reconstruction"
+        )
+        plt.colorbar(im0, ax=ax0, location="bottom")
+        ax0.set_xlabel("x")
+        ax0.set_ylabel("t")
+        im1 = ax1.imshow(y_truth.T, extent=[0, 22, ts[-1], ts[0]], label="Truth")
+        plt.colorbar(im1, ax=ax1, location="bottom")
+        ax1.set_xlabel("x")
+        im2 = ax2.imshow(
+            diff.T,
+            extent=[0, 22, ts[-1], ts[0]],
+            label="diff",
+            norm=colors.Normalize(vmin=10e-5, vmax=1.0),
+        )
+        ax2.set_xlabel("x")
+        plt.colorbar(im2, ax=ax2, location="bottom")
+        plt.savefig(saving_path, bbox_inches="tight", dpi=100)
+        plt.close()
+
+    @staticmethod
+    def plot_training_prediction_example_modes(ts, y_truth, y_pred, saving_path):
+        plt.subplot(2, y_truth.shape[-1] // 2, 1)
+        for i in range(y_truth.shape[-1]):
+            plt.subplot(2, y_truth.shape[-1] // 2, i + 1)
+            plt.plot(
+                ts.cpu().detach().numpy(),
+                y_truth[:, i].cpu().detach().numpy(),
+            )
+            plt.plot(
+                ts.cpu().detach().numpy(), y_pred[:, i].cpu().detach().numpy(), "--"
+            )
+            plt.title(r"$\alpha_{:}$".format(i))
+            plt.xlabel("t")
+        plt.tight_layout()
+        plt.savefig(saving_path, bbox_inches="tight", dpi=100)
+        plt.close()
