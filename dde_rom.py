@@ -14,6 +14,7 @@ from garlerkin_rom import QuadraticGalerkinROM
 from models import DDEROM
 from parametric_ks import ParametricKS, to_tensor
 from pod_basis import PODBasis
+from torchdde import RK2
 from trainer.dde_trainer import DDETrainer
 
 
@@ -29,7 +30,7 @@ class MyDataset(Dataset):
 
 
 if __name__ == "__main__":
-    matplotlib.use("Agg")
+    # matplotlib.use("Agg")
     warnings.filterwarnings("ignore")
 
     parser = argparse.ArgumentParser(description="Running node experiments")
@@ -41,20 +42,22 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
+    np.random.seed(args.seed)
+    torch.cuda.manual_seed(args.seed)
     torch.manual_seed(args.seed)
     torch.set_default_dtype(torch.float32)
     default_dir = os.environ["default_dir"]
     print("default_dir", default_dir)
 
     #### GENERATING DATA #####
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = "cpu"  # torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     ts_train = torch.linspace(0, 60, 600)
     ts_test = torch.linspace(0, 90, 900)
     ts_train = ts_train.to(device)
     ts_test = ts_test.to(device)
 
-    trainset_size, testset_size = 3, 3
+    trainset_size, testset_size = 2, 2
     param_ks = ParametricKS()
     train_data = param_ks.generate_trajectories(trainset_size, ts_train.cpu().numpy())
     val_data = param_ks.generate_trajectories(testset_size, ts_test.cpu().numpy())
@@ -78,6 +81,7 @@ if __name__ == "__main__":
     test_loader = DataLoader(a_val_data, batch_size=256, shuffle=False)
 
     ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
+
     width, depth, activation = 128, 3, nn.SiLU
     lr, init_ts_length, max_epochs, validate_every, patience = (
         10e-4,
@@ -119,6 +123,7 @@ if __name__ == "__main__":
             lr_init=lr,
             lr_final=lr / 100,
             saving_path=default_dir,
+            solver=RK2(),
         )
         pod_basis.save(default_dir + "/dde/saved_data/")
 
@@ -161,31 +166,29 @@ if __name__ == "__main__":
         )
         plt.subplot(1, 3, 1)
         plt.imshow(reconstruction, label="reconstruction")
-        plt.colorbar()
+        plt.colorbar(orientation="horizontal")
         plt.subplot(1, 3, 2)
         plt.imshow(train_data[rdn_idx], label="Truth")
-        plt.colorbar()
+        plt.colorbar(orientation="horizontal")
         plt.subplot(1, 3, 3)
         plt.imshow(np.abs(train_data[rdn_idx] - reconstruction), label="diff")
-        plt.colorbar()
+        plt.colorbar(orientation="horizontal")
         plt.savefig(
             default_dir + "/dde/training_data.png", bbox_inches="tight", dpi=100
         )
         plt.close()
 
         dderom.eval()
-        for data in train_loader:
-            k = np.random.randint(0, data.shape[0])
-            ret = trainer.solver.integrate(
-                trainer.model.call_rom, ts_train, data[:, 0], None
-            )
-            trainer.plot_training_prediction_example_modes(
-                ts_train,
-                data[k],
-                ret[k],
-                trainer.saving_path + "/uncorrected_rom_modes_prediction_example.png",
-            )
-            break
+        # solv = RK2()
+        ret = trainer.solver.integrate(
+            trainer.model.call_rom, ts_train, a_train_data[:, 0], None
+        )
+        trainer.plot_training_prediction_example_modes(
+            ts_train,
+            a_train_data[rdn_idx],
+            ret[rdn_idx],
+            trainer.saving_path + "/uncorrected_rom_modes_prediction_example.png",
+        )
 
         dderom.train()
         trainer.train(
