@@ -63,11 +63,15 @@ class BaseTrainer(abc.ABC):
 
     @staticmethod
     def plot_loss(losses, eval_losses, length_traj, saving_path):
-        plt.plot(range(len(losses)), losses)
-        plt.plot(range(len(eval_losses)), eval_losses, "--")
+        plt.plot(range(len(losses)), losses, label="Train")
+        plt.plot(range(len(eval_losses)), eval_losses, "--", label="Validation")
+        plt.legend()
         plt.yscale("log")
-        plt.xlabel("steps")
+        plt.ylabel("Loss")
+        plt.xlabel("Training iterations")
         ax = plt.gca().twinx()
         ax.plot(length_traj, "r")
+        ax.set_ylabel("Trajectory Length", rotation=90, labelpad=15)
+
         plt.savefig(saving_path, bbox_inches="tight", dpi=100)
         plt.close()

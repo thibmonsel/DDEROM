@@ -14,7 +14,7 @@ from garlerkin_rom import QuadraticGalerkinROM
 from models import DDEROM
 from parametric_ks import ParametricKS, to_tensor
 from pod_basis import PODBasis
-from torchdde import RK2
+from torchdde import RK2, RK4
 from trainer.dde_trainer import DDETrainer
 
 
@@ -30,13 +30,16 @@ class MyDataset(Dataset):
 
 
 if __name__ == "__main__":
-    # matplotlib.use("Agg")
+    matplotlib.use("Agg")
     warnings.filterwarnings("ignore")
 
     parser = argparse.ArgumentParser(description="Running node experiments")
     parser.add_argument("--seed", type=int, default=np.random.randint(0, 1000))
     parser.add_argument("--delays", type=int, required=True)
     parser.add_argument("--n_modes", type=int, default=10, required=False)
+    parser.add_argument("--patience", type=int, required=True)
+    parser.add_argument("--lr", type=float, required=True)
+    parser.add_argument("--init_ts_length", type=int, required=True)
     parser.add_argument(
         "--model", default="all", choices=["dde", "ode", "lstm", "all", "anode"]
     )
@@ -50,21 +53,27 @@ if __name__ == "__main__":
     print("default_dir", default_dir)
 
     #### GENERATING DATA #####
-    device = "cpu"  # torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     ts_train = torch.linspace(0, 60, 600)
+    ts_val = torch.linspace(0, 60, 600)
     ts_test = torch.linspace(0, 90, 900)
     ts_train = ts_train.to(device)
     ts_test = ts_test.to(device)
+    ts_val = ts_val.to(device)
 
-    trainset_size, testset_size = 2, 2
+    trainset_size, valtest_size, testset_size = 1024, 128, 100
     param_ks = ParametricKS()
     train_data = param_ks.generate_trajectories(trainset_size, ts_train.cpu().numpy())
-    val_data = param_ks.generate_trajectories(testset_size, ts_test.cpu().numpy())
+    val_data = param_ks.generate_trajectories(valtest_size, ts_test.cpu().numpy())
+    test_data = param_ks.generate_trajectories(testset_size, ts_test.cpu().numpy())
+
     train_data = train_data[:, 300:]
     val_data = val_data[:, 300:]
-    ts_test = ts_test[:-300]
+    test_data = test_data[:, 300:]
     ts_train = ts_train[:-300]
+    ts_val = ts_val[:-300]
+    ts_test = ts_test[:-300]
 
     print("finished generating data...")
 
@@ -74,27 +83,32 @@ if __name__ == "__main__":
 
     a_train_data = to_tensor(pod_basis.reduce(train_data))
     a_val_data = to_tensor(pod_basis.reduce(val_data))
+    a_test_data = to_tensor(pod_basis.reduce(test_data))
     a_train_data = a_train_data.to(device)
     a_val_data = a_val_data.to(device)
+    a_test_data = a_test_data.to(device)
 
-    train_loader = DataLoader(a_train_data, batch_size=256, shuffle=True)
-    test_loader = DataLoader(a_val_data, batch_size=256, shuffle=False)
+    train_loader = DataLoader(a_train_data, batch_size=1024, shuffle=True)
+    val_loader = DataLoader(a_val_data, batch_size=256, shuffle=False)
+    test_loader = DataLoader(a_test_data, batch_size=256, shuffle=False)
 
     ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
 
-    width, depth, activation = 128, 3, nn.SiLU
+    width, depth, activation = 128, 4, nn.SiLU
+    assert args.init_ts_length < ts_train.shape[0]
     lr, init_ts_length, max_epochs, validate_every, patience = (
         10e-4,
-        50,
-        100000,
+        args.init_ts_length,
+        10,
         1,
-        20,
+        args.patience,
     )
+
     if args.model == "all" or args.model == "dde":
 
         print("TRAINNING DDE")
         nb_delay = args.delays
-        min_delay, max_delay = ts_train[5], ts_train[init_ts_length - 1] / 2
+        min_delay, max_delay = ts_train[5], ts_train[min(init_ts_length - 1, 50)] / 2
 
         list_delays = (min_delay - max_delay) * torch.rand(
             (nb_delay,), device=device
@@ -123,7 +137,7 @@ if __name__ == "__main__":
             lr_init=lr,
             lr_final=lr / 100,
             saving_path=default_dir,
-            solver=RK2(),
+            solver=RK4(),
         )
         pod_basis.save(default_dir + "/dde/saved_data/")
 
@@ -139,7 +153,7 @@ if __name__ == "__main__":
                 "delays_init": list([l.item() for l in list_delays.cpu()]),
                 "init_ts_length": init_ts_length,
                 "validate_every": validate_every,
-                "patience": patience,
+                "patience": args.patience,
                 "lr_init": trainer.lr_init,
                 "lr_final": trainer.lr_final,
                 "max_epochs": max_epochs,
@@ -179,7 +193,6 @@ if __name__ == "__main__":
         plt.close()
 
         dderom.eval()
-        # solv = RK2()
         ret = trainer.solver.integrate(
             trainer.model.call_rom, ts_train, a_train_data[:, 0], None
         )
@@ -199,7 +212,7 @@ if __name__ == "__main__":
             init_ts_length=init_ts_length,
             max_epochs=max_epochs,
             validate_every=validate_every,
-            save_figure_every=1,
+            save_figure_every=150,
             patience=patience,
         )
 
@@ -211,12 +224,15 @@ if __name__ == "__main__":
             loss_test.append(loss_func(ret, ys).cpu().detach().item())
 
         print("Test loss", np.mean(loss_test))
+        torch.save(
+            torch.tensor(loss_test), default_dir + "/dde/saved_data/test_loss.pt"
+        )
         k = np.random.randint(0, ys.shape[0])
         trainer.plot_training_prediction_example(
             ts_viz.cpu().detach().numpy(),
             trainer.V.reconstruct_one_traj(ys[k].detach().cpu().numpy()),
             trainer.V.reconstruct_one_traj(ret[k].detach().cpu().numpy()),
-            trainer.saving_path + "full_test_prediction_example.png",
+            trainer.saving_path + "/full_test_prediction_example.png",
         )
         trainer.plot_training_prediction_example_modes(
             ts_viz,

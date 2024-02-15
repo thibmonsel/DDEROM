@@ -331,7 +331,7 @@ class DDETrainer(BaseTrainer):
                 range(tmp_delays.shape[0]),
                 tmp_delays[:, i].cpu().detach().numpy(),
             )
-            plt.xlabel("steps")
+            plt.xlabel("Training iterations")
             plt.ylabel(f"Delay #{i} ")
             plt.savefig(saving_path + f"delays_{i}.png", bbox_inches="tight", dpi=100)
             plt.close()
@@ -341,13 +341,15 @@ class DDETrainer(BaseTrainer):
         plt.plot(
             lr_evol,
         )
-        plt.xlabel("steps")
+        plt.xlabel("Training iterations")
         plt.ylabel("lr")
         plt.savefig(saving_path, bbox_inches="tight", dpi=100)
         plt.close()
 
     @staticmethod
-    def plot_training_prediction_example(ts, y_truth, y_pred, saving_path):
+    def plot_training_prediction_example(
+        ts, y_truth, y_pred, saving_path, normalize=False
+    ):
         diff = np.abs(y_truth - y_pred)
         fig, (ax0, ax1, ax2) = plt.subplots(1, 3)
         im0 = ax0.imshow(
@@ -359,12 +361,20 @@ class DDETrainer(BaseTrainer):
         im1 = ax1.imshow(y_truth.T, extent=[0, 22, ts[-1], ts[0]], label="Truth")
         plt.colorbar(im1, ax=ax1, location="bottom")
         ax1.set_xlabel("x")
-        im2 = ax2.imshow(
-            diff.T,
-            extent=[0, 22, ts[-1], ts[0]],
-            label="diff",
-            norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),
-        )
+        if normalize:
+            im2 = ax2.imshow(
+                diff.T / y_truth.T,
+                extent=[0, 22, ts[-1], ts[0]],
+                label="diff",
+                norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),
+            )
+        else:
+            im2 = ax2.imshow(
+                diff.T,
+                extent=[0, 22, ts[-1], ts[0]],
+                label="diff",
+                norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),
+            )
         ax2.set_xlabel("x")
         plt.colorbar(im2, ax=ax2, location="bottom")
         plt.savefig(saving_path, bbox_inches="tight", dpi=100)
