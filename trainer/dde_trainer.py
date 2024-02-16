@@ -350,7 +350,7 @@ class DDETrainer(BaseTrainer):
     def plot_training_prediction_example(
         ts, y_truth, y_pred, saving_path, normalize=False
     ):
-        diff = np.abs(y_truth - y_pred)
+        diff = np.abs(y_truth - y_pred) / (y_truth.max() - y_truth.min())
         fig, (ax0, ax1, ax2) = plt.subplots(1, 3)
         im0 = ax0.imshow(
             y_pred.T, extent=[0, 22, ts[-1], ts[0]], label="reconstruction"
@@ -363,7 +363,7 @@ class DDETrainer(BaseTrainer):
         ax1.set_xlabel("x")
         if normalize:
             im2 = ax2.imshow(
-                diff.T / y_truth.T,
+                diff.T,
                 extent=[0, 22, ts[-1], ts[0]],
                 label="diff",
                 norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),

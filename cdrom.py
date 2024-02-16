@@ -11,8 +11,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from cd_rom_public.cd_rom import KS, cdrom, rom, training_assets
-from cd_rom_public.cd_rom.cdrom import to_tensor
-from parametric_ks import ParametricKS, to_tensor
+from parametric_ks import to_tensor
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -24,7 +23,11 @@ if __name__ == "__main__":
     parser.add_argument("--patience", type=int, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
     parser.add_argument("--lr", type=float, required=True)
-
+    parser.add_argument("--data_saving_path", default="../data", required=False)
+    parser.add_argument(
+        "--dataset",
+        choices=["ks_rom"],
+    )
     args = parser.parse_args()
     np.random.seed(args.seed)
     torch.cuda.manual_seed(args.seed)
@@ -37,29 +40,19 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    ts_train = torch.linspace(0, 60, 600)
-    ts_val = torch.linspace(0, 60, 600)
-    ts_test = torch.linspace(0, 90, 900)
+    train_data = to_tensor(np.save(args.data_saving_path + "/train_data.npy"))
+    ts_train = to_tensor(np.save(args.data_saving_path + "/train_ts.npy"))
+    val_data = to_tensor(np.save(args.data_saving_path + "/val_data.npy"))
+    ts_val = to_tensor(np.save(args.data_saving_path + "/ts_val.npy"))
+    test_data = to_tensor(np.save(args.data_saving_path + "/test_data.npy"))
+    ts_test = to_tensor(np.save(args.data_saving_path + "/ts_test.npy"))
+
+    train_data = train_data.to(device)
     ts_train = ts_train.to(device)
-    ts_test = ts_test.to(device)
+    val_data = val_data.to(device)
     ts_val = ts_val.to(device)
-    dt = ts_train[1] - ts_train[0]
-    dt = dt.to(device)
-
-    trainset_size, valtest_size, testset_size = 1024, 128, 100
-    param_ks = ParametricKS()
-    train_data = param_ks.generate_trajectories(trainset_size, ts_train.cpu().numpy())
-    val_data = param_ks.generate_trajectories(valtest_size, ts_val.cpu().numpy())
-    test_data = param_ks.generate_trajectories(testset_size, ts_test.cpu().numpy())
-
-    train_data = train_data[:, 300:]
-    val_data = val_data[:, 300:]
-    test_data = test_data[:, 300:]
-    ts_train = ts_train[:-300]
-    ts_val = ts_val[:-300]
-    ts_test = ts_test[:-300]
-
-    print("finished generating data...")
+    test_data = test_data.to(device)
+    ts_test = ts_test.to(device)
 
     ##### plotting training data #####
 
@@ -143,15 +136,38 @@ if __name__ == "__main__":
         a_val_data, init_ts_length, n_warmup
     )
 
-    trainer = training_assets.Trainer(cd_rom, lr, default_dir + "/")
+    trainer = training_assets.Trainer(cd_rom, 10e-2, default_dir + "/")
     trainer.train(
         init_ts_length,
-        nTmax_F,
+        init_ts_length + 1,
         dt,
         tr_dataset,
         val_dataset,
         batch_size=batch_size,
         validate_every=1,
-        patience=args.patience,
+        patience=1,  # args.patience,
         derivative_loss=False,
     )
+
+    test_dataset = training_assets.TensorDatasetWrapper(
+        a_test_data, ts_test.shape[0], n_warmup
+    )
+    test_loader = DataLoader(test_dataset, batch_size=batch_size)
+    l = training_assets.evaluate_plot_prediction(
+        test_loader,
+        cd_rom,
+        dt,
+        ts_test.shape[0] - n_warmup,
+        trainer.checkpoint_path + "test_modes_prediction.png",
+        trainer.checkpoint_path + "test_prediction.png",
+    )
+
+    test_loss = (
+        torch.mean(
+            a_test_data[:, n_warmup : ts_test.shape[0], :n_modes]
+            - torch.stack(l)[..., :n_modes]
+        )
+        ** 2
+    ).item()
+    print("Test loss", test_loss)
+    torch.save(test_loss, trainer.checkpoint_path + "test_loss.pt")

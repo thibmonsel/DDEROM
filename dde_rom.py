@@ -43,6 +43,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model", default="all", choices=["dde", "ode", "lstm", "all", "anode"]
     )
+    parser.add_argument("--data_saving_path", default="../data", required=False)
+    parser.add_argument(
+        "--dataset",
+        choices=["ks_rom"],
+    )
 
     args = parser.parse_args()
     np.random.seed(args.seed)
@@ -55,25 +60,19 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    ts_train = torch.linspace(0, 60, 600)
-    ts_val = torch.linspace(0, 60, 600)
-    ts_test = torch.linspace(0, 90, 900)
+    train_data = to_tensor(np.save(args.data_saving_path + "/train_data.npy"))
+    ts_train = to_tensor(np.save(args.data_saving_path + "/train_ts.npy"))
+    val_data = to_tensor(np.save(args.data_saving_path + "/val_data.npy"))
+    ts_val = to_tensor(np.save(args.data_saving_path + "/ts_val.npy"))
+    test_data = to_tensor(np.save(args.data_saving_path + "/test_data.npy"))
+    ts_test = to_tensor(np.save(args.data_saving_path + "/ts_test.npy"))
+
+    train_data = train_data.to(device)
     ts_train = ts_train.to(device)
-    ts_test = ts_test.to(device)
+    val_data = val_data.to(device)
     ts_val = ts_val.to(device)
-
-    trainset_size, valtest_size, testset_size = 1024, 128, 100
-    param_ks = ParametricKS()
-    train_data = param_ks.generate_trajectories(trainset_size, ts_train.cpu().numpy())
-    val_data = param_ks.generate_trajectories(valtest_size, ts_test.cpu().numpy())
-    test_data = param_ks.generate_trajectories(testset_size, ts_test.cpu().numpy())
-
-    train_data = train_data[:, 300:]
-    val_data = val_data[:, 300:]
-    test_data = test_data[:, 300:]
-    ts_train = ts_train[:-300]
-    ts_val = ts_val[:-300]
-    ts_test = ts_test[:-300]
+    test_data = test_data.to(device)
+    ts_test = ts_test.to(device)
 
     print("finished generating data...")
 
@@ -98,10 +97,10 @@ if __name__ == "__main__":
     assert args.init_ts_length < ts_train.shape[0]
     lr, init_ts_length, max_epochs, validate_every, patience = (
         10e-4,
-        args.init_ts_length,
+        ts_train.shape[0] - 2,  # args.init_ts_length,
         10,
         1,
-        args.patience,
+        1,  # args.patience,
     )
 
     if args.model == "all" or args.model == "dde":
@@ -233,6 +232,7 @@ if __name__ == "__main__":
             trainer.V.reconstruct_one_traj(ys[k].detach().cpu().numpy()),
             trainer.V.reconstruct_one_traj(ret[k].detach().cpu().numpy()),
             trainer.saving_path + "/full_test_prediction_example.png",
+            normalize=True,
         )
         trainer.plot_training_prediction_example_modes(
             ts_viz,
