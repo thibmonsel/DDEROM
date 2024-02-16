@@ -60,12 +60,12 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_data = to_tensor(np.save(args.data_saving_path + "/train_data.npy"))
-    ts_train = to_tensor(np.save(args.data_saving_path + "/train_ts.npy"))
-    val_data = to_tensor(np.save(args.data_saving_path + "/val_data.npy"))
-    ts_val = to_tensor(np.save(args.data_saving_path + "/ts_val.npy"))
-    test_data = to_tensor(np.save(args.data_saving_path + "/test_data.npy"))
-    ts_test = to_tensor(np.save(args.data_saving_path + "/ts_test.npy"))
+    train_data = to_tensor(np.load(args.data_saving_path + "/train_data.npy"))
+    ts_train = to_tensor(np.load(args.data_saving_path + "/train_ts.npy"))
+    val_data = to_tensor(np.load(args.data_saving_path + "/val_data.npy"))
+    ts_val = to_tensor(np.load(args.data_saving_path + "/ts_val.npy"))
+    test_data = to_tensor(np.load(args.data_saving_path + "/test_data.npy"))
+    ts_test = to_tensor(np.load(args.data_saving_path + "/ts_test.npy"))
 
     train_data = train_data.to(device)
     ts_train = ts_train.to(device)
