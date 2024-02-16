@@ -43,7 +43,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model", default="all", choices=["dde", "ode", "lstm", "all", "anode"]
     )
-    parser.add_argument("--data_saving_path", default="../data", required=False)
+    parser.add_argument("--data_saving_path", default="../data/", required=False)
     parser.add_argument(
         "--dataset",
         choices=["ks_rom"],
@@ -60,19 +60,20 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_data = to_tensor(np.load(args.data_saving_path + "/train_data.npy"))
-    ts_train = to_tensor(np.load(args.data_saving_path + "/train_ts.npy"))
-    val_data = to_tensor(np.load(args.data_saving_path + "/val_data.npy"))
-    ts_val = to_tensor(np.load(args.data_saving_path + "/ts_val.npy"))
-    test_data = to_tensor(np.load(args.data_saving_path + "/test_data.npy"))
-    ts_test = to_tensor(np.load(args.data_saving_path + "/ts_test.npy"))
+    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy")
+    ts_train = np.load(args.data_saving_path + args.dataset + "/train_ts.npy")
+    val_data = np.load(args.data_saving_path + args.dataset + "/val_data.npy")
+    ts_val = np.load(args.data_saving_path + args.dataset + "/ts_val.npy")
+    test_data = np.load(args.data_saving_path + args.dataset + "/test_data.npy")
+    ts_test = np.load(args.data_saving_path + args.dataset + "/ts_test.npy")
 
-    train_data = train_data.to(device)
-    ts_train = ts_train.to(device)
-    val_data = val_data.to(device)
-    ts_val = ts_val.to(device)
-    test_data = test_data.to(device)
-    ts_test = ts_test.to(device)
+    # train_data = to_tensor(train_data).to(device)
+    # val_data = to_tensor(val_data).to(device)
+    # test_data = to_tensor(test_data).to(device)
+
+    ts_train = to_tensor(ts_train).to(device)
+    ts_val = to_tensor(ts_val).to(device)
+    ts_test = to_tensor(ts_test).to(device)
 
     print("finished generating data...")
 
@@ -91,6 +92,7 @@ if __name__ == "__main__":
     val_loader = DataLoader(a_val_data, batch_size=256, shuffle=False)
     test_loader = DataLoader(a_test_data, batch_size=256, shuffle=False)
 
+    param_ks = ParametricKS()
     ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
 
     width, depth, activation = 128, 4, nn.SiLU
@@ -211,7 +213,7 @@ if __name__ == "__main__":
             init_ts_length=init_ts_length,
             max_epochs=max_epochs,
             validate_every=validate_every,
-            save_figure_every=150,
+            save_figure_every=1,
             patience=patience,
         )
 
