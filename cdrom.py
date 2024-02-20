@@ -52,6 +52,8 @@ if __name__ == "__main__":
     ts_test = to_tensor(ts_test).to(device)
     dt = ts_train[1] - ts_train[0]
 
+    print("finished generating data...")
+
     ##### plotting training data #####
 
     n_modes = args.n_modes
@@ -88,7 +90,7 @@ if __name__ == "__main__":
     KS_rom = rom.QuadraticGalerkinROM(V, KS_system)
     cd_rom = cdrom.CDROM(
         KS_rom,
-        16,
+        30,
         128,
         dt.cpu().numpy(),
         10 * dt.cpu().numpy(),
@@ -103,9 +105,13 @@ if __name__ == "__main__":
         substeps=1,
     )[0]
 
-    plt.subplot(2, ret.shape[-1] // 2, 1)
+    if ret.shape[-1] > 10:
+        row, col = ret.shape[-1] // 5 + 1, 5
+    else:
+        row, col = ret.shape[-1] // 2 + 1, 2
+    plt.subplot(row, col, 1)
     for i in range(ret.shape[-1]):
-        plt.subplot(2, ret.shape[-1] // 2, i + 1)
+        plt.subplot(row, col, i + 1)
         plt.plot(
             ts_train.cpu().detach().numpy(),
             a_train_data[rdn_idx][:, i].cpu().detach().numpy(),
@@ -134,16 +140,16 @@ if __name__ == "__main__":
         a_val_data, init_ts_length, n_warmup
     )
 
-    trainer = training_assets.Trainer(cd_rom, 10e-2, default_dir + "/")
+    trainer = training_assets.Trainer(cd_rom, lr, default_dir + "/")
     trainer.train(
         init_ts_length,
-        init_ts_length + 1,
+        nTmax_F,
         dt,
         tr_dataset,
         val_dataset,
         batch_size=batch_size,
         validate_every=1,
-        patience=1,  # args.patience,
+        patience=args.patience,
         derivative_loss=False,
     )
 
