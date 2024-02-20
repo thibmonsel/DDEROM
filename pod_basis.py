@@ -8,29 +8,34 @@ from jaxtyping import Float
 
 
 class PODBasis:
-    def __init__(self, snapshots, n_modes=None, threshold=None):
+    def __init__(self, snapshots=None, n_modes=None, threshold=None, path=None):
 
-        if n_modes is None and threshold is None:
-            raise ValueError("`n_modes` and `threshold` cannot simultaneously be None.")
-
-        self.mean_field = snapshots.mean(axis=1).reshape(-1, 1)
-        U, self.sigma, _ = np.linalg.svd(
-            torch.Tensor(snapshots - self.mean_field), full_matrices=False
-        )
-        accuracy = 100 * np.cumsum(self.sigma) / self.sigma.sum()
-
-        if n_modes is None:
-            n_modes = np.where(accuracy > threshold)[0][0]
-            self.n_modes = n_modes
-            self.threshold = threshold
-
+        if path is not None:
+            self.load(path)
         else:
-            self.n_modes = n_modes
-            self.threshold = accuracy[n_modes - 1]
+            if n_modes is None and threshold is None:
+                raise ValueError(
+                    "`n_modes` and `threshold` cannot simultaneously be None."
+                )
 
-        self.modes = np.matrix(
-            np.concatenate([self.mean_field.reshape(-1, 1), U[:, :n_modes]], axis=1)
-        )
+            self.mean_field = snapshots.mean(axis=1).reshape(-1, 1)
+            U, self.sigma, _ = np.linalg.svd(
+                torch.Tensor(snapshots - self.mean_field), full_matrices=False
+            )
+            accuracy = 100 * np.cumsum(self.sigma) / self.sigma.sum()
+
+            if n_modes is None:
+                n_modes = np.where(accuracy > threshold)[0][0]
+                self.n_modes = n_modes
+                self.threshold = threshold
+
+            else:
+                self.n_modes = n_modes
+                self.threshold = accuracy[n_modes - 1]
+
+            self.modes = np.matrix(
+                np.concatenate([self.mean_field.reshape(-1, 1), U[:, :n_modes]], axis=1)
+            )
 
     def reduce(self, x: Float[np.double, "batch times features1 ..."]):
         if x.ndim == 1:
