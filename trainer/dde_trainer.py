@@ -11,8 +11,7 @@ import torch
 import torch.nn as nn
 from matplotlib import colors
 
-from torchdde import (DDESolver, Euler, TorchLinearInterpolator,
-                      ddesolve_adjoint)
+from torchdde import DDESolver, Euler, TorchLinearInterpolator, ddesolve_adjoint
 from trainer.base_trainer import BaseTrainer
 
 
@@ -107,7 +106,6 @@ class DDETrainer(BaseTrainer):
                     init_ts_length,
                     discretize_then_optimize,
                 )
-
                 loss = loss_func(ret, ys)
                 loss.backward()
                 self.optimizers.step()
@@ -272,7 +270,8 @@ class DDETrainer(BaseTrainer):
         if discretize_then_optimize:
             dde_solver = DDESolver(self.solver, self.model.delays)
 
-        idx = (ts > max(self.model.delays) + (ts[1] - ts[0])).nonzero().flatten()[0] + 1
+        bool_ar = ts > (max(self.model.delays) + (ts[1] - ts[0]))
+        idx = bool_ar.nonzero()[0] + 1
         ts_history_train, ts_train = (
             ts[:idx],
             ts[idx - 1 : idx + init_ts_length],
@@ -400,9 +399,13 @@ class DDETrainer(BaseTrainer):
 
     @staticmethod
     def plot_training_prediction_example_modes(ts, y_truth, y_pred, saving_path):
-        plt.subplot(2, y_truth.shape[-1] // 2, 1)
+        if y_truth.shape[-1] > 10:
+            row, col = y_truth.shape[-1] // 5 + 1, 5
+        else:
+            row, col = y_truth.shape[-1] // 2 + 1, 2
+        plt.subplot(row, col, 1)
         for i in range(y_truth.shape[-1]):
-            plt.subplot(2, y_truth.shape[-1] // 2, i + 1)
+            plt.subplot(row, col, i + 1)
             plt.plot(
                 ts.cpu().detach().numpy(),
                 y_truth[:, i].cpu().detach().numpy(),
@@ -412,6 +415,6 @@ class DDETrainer(BaseTrainer):
             )
             plt.title(r"$\alpha_{:}$".format(i))
             plt.xlabel("t")
-        plt.tight_layout()
+        # plt.tight_layout()
         plt.savefig(saving_path, bbox_inches="tight", dpi=100)
         plt.close()
