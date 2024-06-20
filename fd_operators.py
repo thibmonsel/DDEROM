@@ -32,7 +32,7 @@ def fd_advection(n, dx=1):
 
 def fd_laplacian(n, dx=1):
     """Returns the laplacian linear operator for a 1D vector with periodic boundary conditions
-        \Delta(u) = L * u
+        \Delta(u) = L @ u
     Args:
         n (int): number of elements in the vector
         dx (float): spacing between the elements

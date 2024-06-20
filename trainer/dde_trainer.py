@@ -162,6 +162,10 @@ class DDETrainer(BaseTrainer):
                     self.plot_lr_evol(lr_evol, lr_saving_path)
 
                     torch.save(
+                        length_traj,
+                        self.saving_path + "/saved_data/last_length_traj.pt",
+                    )
+                    torch.save(
                         losses,
                         self.saving_path + "/saved_data/last_training_loss.pt",
                     )
@@ -208,7 +212,8 @@ class DDETrainer(BaseTrainer):
                 best_val_counter = 0
                 best_val_loss = torch.inf
                 for g in self.optimizers.param_groups:
-                    g["lr"] -= (1 - lr_multiplier) * g["lr"]
+                    # g["lr"] -= (1 - lr_multiplier) * g["lr"]
+                    g["lr"] = 0.98 * g["lr"]
 
                 torch.save(
                     losses,
@@ -272,6 +277,7 @@ class DDETrainer(BaseTrainer):
 
         bool_ar = ts > (max(self.model.delays) + (ts[1] - ts[0]))
         idx = bool_ar.nonzero()[0] + 1
+        # with torch.autocast(device_type="cuda"):
         ts_history_train, ts_train = (
             ts[:idx],
             ts[idx - 1 : idx + init_ts_length],

@@ -51,6 +51,7 @@ class QuadraticGalerkinROM:
         # computing Q^\{tilda} @ [mean V]
         op = np.einsum("lij,jk->lik", parametric_model.nl_op, self.pod_basis.modes)
         # computing [mean V] T @ Q^\{tilda} @ [mean V]
-        nl_op_proj = np.einsum("jli,jk->kli", op, self.pod_basis.modes)
+        # nl_op_proj = np.einsum("jli,jk->kli", op, self.pod_basis.modes)
+        nl_op_proj = np.einsum("ij,ikl->jkl", self.pod_basis.modes, op)
         nl_op_proj = np.einsum("lji,jk->lki", nl_op_proj, self.pod_basis.modes[:, 1:])
         return l_op_proj, nl_op_proj
