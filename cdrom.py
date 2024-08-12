@@ -1,5 +1,4 @@
 import argparse
-import json
 import os
 import warnings
 
@@ -90,14 +89,17 @@ if __name__ == "__main__":
     KS_rom = rom.QuadraticGalerkinROM(V, KS_system)
     cd_rom = cdrom.CDROM(
         KS_rom,
-        30,
+        40,
         128,
         dt.cpu().numpy(),
         10 * dt.cpu().numpy(),
         default_substeps=1,
     )
     cd_rom = cd_rom.to(device)
-
+    print(
+        "CDROM params",
+        sum(p.numel() for p in cd_rom.parameters() if p.requires_grad),
+    )
     ret = KS_rom.integrate(
         a_train_data[rdn_idx, 0][None, ...].cpu().detach().numpy(),
         (ts_train[1] - ts_train[0]).item(),
@@ -148,7 +150,7 @@ if __name__ == "__main__":
         tr_dataset,
         val_dataset,
         batch_size=batch_size,
-        validate_every=1,
+        validate_every=100,
         patience=args.patience,
         derivative_loss=False,
     )

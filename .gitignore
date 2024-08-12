@@ -2,12 +2,15 @@
 __pycache__/
 *.py[cod]
 *$py.class
-
+margaret/
+titanic/
 # C extensions
 *.so
 titanic/
 ks_data/
 meta_data/
+ns_data/
+*.png
 # Distribution / packaging
 .Python
 build/

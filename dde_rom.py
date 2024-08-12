@@ -11,12 +11,12 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 
 from garlerkin_rom import QuadraticGalerkinROM
-from models import DDEROM
+from models import DDEROM, DDEROMNODE
 from parametric_ks import ParametricKS, to_tensor
 from pod_basis import PODBasis
-from torchdde import RK2, RK4
+from torchdde import  RK4
 from trainer.dde_trainer import DDETrainer
-
+from trainer.ode_trainer import ODETrainer
 
 class MyDataset(Dataset):
     def __init__(self, ts, ys):
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
     parser.add_argument(
-        "--model", default="all", choices=["dde", "ode", "lstm", "all", "anode"]
+        "--model", default="all", choices=["dde", "ode"]
     )
     parser.add_argument("--data_saving_path", default="../data/", required=False)
     parser.add_argument(
@@ -60,16 +60,12 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy")
+    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy") 
     ts_train = np.load(args.data_saving_path + args.dataset + "/train_ts.npy")
     val_data = np.load(args.data_saving_path + args.dataset + "/val_data.npy")
     ts_val = np.load(args.data_saving_path + args.dataset + "/ts_val.npy")
     test_data = np.load(args.data_saving_path + args.dataset + "/test_data.npy")
     ts_test = np.load(args.data_saving_path + args.dataset + "/ts_test.npy")
-
-    # train_data = to_tensor(train_data).to(device)
-    # val_data = to_tensor(val_data).to(device)
-    # test_data = to_tensor(test_data).to(device)
 
     ts_train = to_tensor(ts_train).to(device)
     ts_val = to_tensor(ts_val).to(device)
@@ -98,26 +94,39 @@ if __name__ == "__main__":
     width, depth, activation = 128, 4, nn.SiLU
     assert args.init_ts_length < ts_train.shape[0]
     lr, init_ts_length, max_epochs, validate_every, patience = (
-        10e-4,
-        ts_train.shape[0] - 2,  # args.init_ts_length,
-        10,
+        args.lr,
+        args.init_ts_length,
+        1000000,
         1,
-        1,  # args.patience,
+        args.patience,
     )
-
-    if args.model == "all" or args.model == "dde":
-
+       
+    if args.model == "dde":
         print("TRAINNING DDE")
         nb_delay = args.delays
-        min_delay, max_delay = ts_train[5], ts_train[min(init_ts_length - 1, 50)] / 2
+        min_delay, max_delay = (
+            ts_train[1],
+            2*ts_train[2],
+        )
 
         list_delays = (min_delay - max_delay) * torch.rand(
             (nb_delay,), device=device
         ) + max_delay
         list_delays = list_delays.to(device)
         print("Init delays", list_delays)
+
         dderom = DDEROM(
             delays=list_delays,
+            modes=pod_basis.modes,
+            rom=ks_rom,
+            in_size=n_modes,
+            out_size=n_modes,
+            width_size=width,
+            depth=depth,
+            activation=activation,
+        )
+    if args.model == "ode":
+        dderom = DDEROMNODE(
             modes=pod_basis.modes,
             rom=ks_rom,
             in_size=n_modes,
@@ -131,114 +140,127 @@ if __name__ == "__main__":
             "NDDE params",
             sum(p.numel() for p in dderom.parameters() if p.requires_grad),
         )
-
+    if args.model == "dde":
         trainer = DDETrainer(
             pod_basis,
             dderom,
             lr_init=lr,
-            lr_final=lr / 100,
+            lr_final=lr/100,
             saving_path=default_dir,
             solver=RK4(),
         )
+
         pod_basis.save(default_dir + "/dde/saved_data/")
 
-        dic_data = {
-            "metadata": {
-                "nb_modes": n_modes,
-                "seed": args.seed,
-                "input_shape": a_train_data.shape,
-                "dataset_size": a_train_data.shape[0],
-                "testset_size": a_val_data.shape[0],
-                "batch_size ": train_loader.batch_size,
-                "nb_delays": args.delays,
-                "delays_init": list([l.item() for l in list_delays.cpu()]),
-                "init_ts_length": init_ts_length,
-                "validate_every": validate_every,
-                "patience": args.patience,
-                "lr_init": trainer.lr_init,
-                "lr_final": trainer.lr_final,
-                "max_epochs": max_epochs,
-                "nb_parameters ": sum(p.numel() for p in dderom.parameters()),
-                "dde_model_name": dderom.__class__.__name__,
-                "dde_model_structure": str(dderom).split("\n"),
-                "model_name": dderom.__class__.__name__,
-                "width": width,
-                "depth": depth,
-                "activation": activation.__name__,
-                "optimizer_state_dict": trainer.optimizers.state_dict(),
-                "parametric_model": param_ks.__class__.__name__,
-                "galerkin_rom": ks_rom.__class__.__name__,
-            }
+    if args.model == "ode":
+        list_delays= torch.tensor([0.0])
+        trainer = ODETrainer(
+            pod_basis,
+            dderom,
+            lr_init=lr,
+            lr_final=lr/100,
+            saving_path=default_dir,
+            solver=RK4(),
+        )
+
+        pod_basis.save(default_dir + "/ode/saved_data/")
+
+
+    dic_data = {
+        "metadata": {
+            "nb_modes": n_modes,
+            "seed": args.seed,
+            "input_shape": a_train_data.shape,
+            "dataset_size": a_train_data.shape[0],
+            "testset_size": a_val_data.shape[0],
+            "batch_size ": train_loader.batch_size,
+            "nb_delays": args.delays,
+            "delays_init": list([l.item() for l in list_delays.cpu()]),
+            "init_ts_length": init_ts_length,
+            "validate_every": validate_every,
+            "patience": args.patience,
+            "lr_init": trainer.lr_init,
+            "lr_final": trainer.lr_final,
+            "max_epochs": max_epochs,
+            "nb_parameters ": sum(p.numel() for p in dderom.parameters()),
+            "dde_model_name": dderom.__class__.__name__,
+            "dde_model_structure": str(dderom).split("\n"),
+            "model_name": dderom.__class__.__name__,
+            "width": width,
+            "depth": depth,
+            "activation": activation.__name__,
+            "optimizer_state_dict": trainer.optimizers.state_dict(),
+            "parametric_model": param_ks.__class__.__name__,
+            "galerkin_rom": ks_rom.__class__.__name__,
         }
+    }
 
-        with open(default_dir + "/dde/hyper_parameters.json", "w") as file:
-            json.dump([dic_data], file)
+    with open(default_dir + "/" + str(args.model) + "/hyper_parameters.json", "w") as file:
+        json.dump([dic_data], file)
 
-        ##### plotting training data #####
-        rdn_idx = np.random.randint(0, train_data.shape[0])
-        reconstruction = pod_basis.reconstruct_one_traj(
-            pod_basis.reduce_one_traj(train_data[rdn_idx])
-        )
-        plt.subplot(1, 3, 1)
-        plt.imshow(reconstruction, label="reconstruction")
-        plt.colorbar(orientation="horizontal")
-        plt.subplot(1, 3, 2)
-        plt.imshow(train_data[rdn_idx], label="Truth")
-        plt.colorbar(orientation="horizontal")
-        plt.subplot(1, 3, 3)
-        plt.imshow(np.abs(train_data[rdn_idx] - reconstruction), label="diff")
-        plt.colorbar(orientation="horizontal")
-        plt.savefig(
-            default_dir + "/dde/training_data.png", bbox_inches="tight", dpi=100
-        )
-        plt.close()
+    ##### plotting training data #####
+    rdn_idx = np.random.randint(0, train_data.shape[0])
+    reconstruction = pod_basis.reconstruct_one_traj(
+        pod_basis.reduce_one_traj(train_data[rdn_idx])
+    )
+    plt.subplot(1, 3, 1)
+    plt.imshow(reconstruction, label="reconstruction")
+    plt.colorbar(orientation="horizontal")
+    plt.subplot(1, 3, 2)
+    plt.imshow(train_data[rdn_idx], label="Truth")
+    plt.colorbar(orientation="horizontal")
+    plt.subplot(1, 3, 3)
+    plt.imshow(np.abs(train_data[rdn_idx] - reconstruction), label="diff")
+    plt.colorbar(orientation="horizontal")
+    plt.savefig(
+        default_dir + "/" + str(args.model) + "/training_data.png", bbox_inches="tight", dpi=100
+    )
+    plt.close()
 
-        dderom.eval()
-        ret = trainer.solver.integrate(
-            trainer.model.call_rom, ts_train, a_train_data[:, 0], None
-        )
-        trainer.plot_training_prediction_example_modes(
-            ts_train,
-            a_train_data[rdn_idx],
-            ret[rdn_idx],
-            trainer.saving_path + "/uncorrected_rom_modes_prediction_example.png",
-        )
+    dderom.eval()
+    ret = trainer.solver.integrate(
+        trainer.model.call_rom, ts_train, a_train_data[:, 0], None
+    )
+    trainer.plot_training_prediction_example_modes(
+        ts_train,
+        a_train_data[rdn_idx],
+        ret[rdn_idx],
+        trainer.saving_path + "/uncorrected_rom_modes_prediction_example.png",
+    )
 
-        dderom.train()
-        trainer.train(
-            ts_train,
-            ts_test,
-            train_loader,
-            test_loader,
-            init_ts_length=init_ts_length,
-            max_epochs=max_epochs,
-            validate_every=validate_every,
-            save_figure_every=1,
-            patience=patience,
-        )
+    dderom.train()
+    trainer.train(
+        ts_train,
+        ts_test,
+        train_loader,
+        test_loader,
+        init_ts_length=init_ts_length,
+        max_epochs=max_epochs,
+        validate_every=validate_every,
+        save_figure_every=200,
+        patience=patience,
+    )
 
-        loss_func = nn.MSELoss()
-        loss_test = []
-        dderom.eval()
-        for data in test_loader:
-            ts_viz, ret, ys = trainer.evaluate(ts_test, data, ts_test.shape[0], False)
-            loss_test.append(loss_func(ret, ys).cpu().detach().item())
-
-        print("Test loss", np.mean(loss_test))
-        torch.save(
-            torch.tensor(loss_test), default_dir + "/dde/saved_data/test_loss.pt"
-        )
-        k = np.random.randint(0, ys.shape[0])
-        trainer.plot_training_prediction_example(
-            ts_viz.cpu().detach().numpy(),
-            trainer.V.reconstruct_one_traj(ys[k].detach().cpu().numpy()),
-            trainer.V.reconstruct_one_traj(ret[k].detach().cpu().numpy()),
-            trainer.saving_path + "/full_test_prediction_example.png",
-            normalize=True,
-        )
-        trainer.plot_training_prediction_example_modes(
-            ts_viz,
-            ys[k],
-            ret[k],
-            trainer.saving_path + "/full_test_modes_prediction_example.png",
-        )
+    loss_func = nn.MSELoss()
+    loss_test = []
+    dderom.eval()
+    for data in test_loader:
+        ts_viz, ret, ys = trainer.evaluate(ts_test, data, ts_test.shape[0], False)
+        loss_test.append(loss_func(ret, ys).cpu().detach().item())
+    print("test loss", np.mean(loss_test))        
+    torch.save(
+        torch.tensor(np.mean(loss_test)), default_dir + "/" + str(args.model) + "/saved_data/test_loss.pt"
+    )
+    k = np.random.randint(0, ys.shape[0])
+    trainer.plot_training_prediction_example(
+        ts_viz.cpu().detach().numpy(),
+        trainer.V.reconstruct_one_traj(ys[k].detach().cpu().numpy()),
+        trainer.V.reconstruct_one_traj(ret[k].detach().cpu().numpy()),
+        trainer.saving_path + "/full_test_prediction_example.png",
+    )
+    trainer.plot_training_prediction_example_modes(
+        ts_viz,
+        ys[k],
+        ret[k],
+        trainer.saving_path + "/full_test_modes_prediction_example.png",
+    )
