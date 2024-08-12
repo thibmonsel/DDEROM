@@ -61,9 +61,9 @@ if __name__ == "__main__":
     print("finished loading data...")
 
     # Computing train DMD
-    X = train_data[:, :-1].reshape(-1, train_data.shape[-1] **2).T
-    Y = train_data[:, 1:].reshape(-1, train_data.shape[-1] **2).T
-    dmd = DMD(svd_rank= 64, forward_backward=True).fit(X, Y)
+    X = train_data[:, :-1].reshape(-1, train_data.shape[-1] ** 2).T
+    Y = train_data[:, 1:].reshape(-1, train_data.shape[-1] ** 2).T
+    dmd = DMD(svd_rank=64, forward_backward=True).fit(X, Y)
     del X, Y
 
     A = torch.linalg.multi_dot(
@@ -113,7 +113,7 @@ if __name__ == "__main__":
         delays=list_delays,
         A=A,
         hidden_channels=32,
-        activation=nn.SiLU,    
+        activation=nn.SiLU,
     )
     replace_all_batch_norm_modules_(dderom)
 
@@ -151,8 +151,8 @@ if __name__ == "__main__":
             "dde_model_name": dderom.__class__.__name__,
             "dde_model_structure": str(dderom).split("\n"),
             "model_name": dderom.__class__.__name__,
-            "optimizer_state_dict": trainer.optimizers.state_dict()
-                            }
+            "optimizer_state_dict": trainer.optimizers.state_dict(),
+        }
     }
 
     with open(default_dir + "/dde/hyper_parameters.json", "w") as file:
@@ -176,12 +176,11 @@ if __name__ == "__main__":
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 3)
     plt.imshow(
-        np.abs(train_data[rdn_idx, 0].cpu().detach().numpy() - prediction.real[0]), label="diff"
+        np.abs(train_data[rdn_idx, 0].cpu().detach().numpy() - prediction.real[0]),
+        label="diff",
     )
     plt.colorbar(orientation="horizontal")
-    plt.savefig(
-        default_dir + "/dde/training_data.png", bbox_inches="tight", dpi=100
-    )
+    plt.savefig(default_dir + "/dde/training_data.png", bbox_inches="tight", dpi=100)
     plt.close()
 
     dderom.train()
@@ -221,5 +220,5 @@ if __name__ == "__main__":
         ys[k, j].detach().cpu().numpy(),
         ret[k, j].detach().cpu().numpy(),
         trainer.saving_path + "/full_test_prediction_example.png",
-        ndim_large=True
+        ndim_large=True,
     )

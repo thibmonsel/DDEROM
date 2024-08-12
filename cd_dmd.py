@@ -1,5 +1,4 @@
 import argparse
-import json
 import os
 import warnings
 
@@ -7,7 +6,6 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-import torch.nn as nn
 from torch.utils.data import DataLoader
 from pydmd import DMD
 
@@ -66,7 +64,7 @@ if __name__ == "__main__":
 
     rdn_idx = np.random.randint(0, train_data.shape[0])
     cd_dmd_rom = DMDCDROM(
-        dt, 
+        dt,
         train_data.shape[-1],
         dmd,
         128,
@@ -77,7 +75,7 @@ if __name__ == "__main__":
     )
     print(cd_dmd_rom)
     cd_dmd_rom = cd_dmd_rom.to(device)
-    
+
     print(
         "CD_DMD_ROM params",
         sum(p.numel() for p in cd_dmd_rom.parameters() if p.requires_grad),
@@ -103,9 +101,7 @@ if __name__ == "__main__":
         np.abs(train_data[rdn_idx].cpu().detach().numpy() - l.real.T), label="diff"
     )
     plt.colorbar(orientation="horizontal")
-    plt.savefig(
-        default_dir + "/training_data.png", bbox_inches="tight", dpi=100
-    )
+    plt.savefig(default_dir + "/training_data.png", bbox_inches="tight", dpi=100)
     plt.close()
     lr, n_warmup, batch_size = args.lr, 30, 1024
     init_ts_length, nTmax_F = args.init_ts_length, ts_train.shape[0] - n_warmup
@@ -142,11 +138,7 @@ if __name__ == "__main__":
     )
 
     test_loss = (
-        torch.mean(
-            test_data[:, n_warmup : ts_test.shape[0]]
-            - torch.stack(l)
-        )
-        ** 2
+        torch.mean(test_data[:, n_warmup : ts_test.shape[0]] - torch.stack(l)) ** 2
     ).item()
     print("Test loss", test_loss)
     torch.save(test_loss, trainer.checkpoint_path + "test_loss.pt")

@@ -14,20 +14,9 @@ from garlerkin_rom import QuadraticGalerkinROM
 from models import DDEROM, DDEROMNODE
 from parametric_ks import ParametricKS, to_tensor
 from pod_basis import PODBasis
-from torchdde import  RK4
+from torchdde import RK4
 from trainer.dde_trainer import DDETrainer
 from trainer.ode_trainer import ODETrainer
-
-class MyDataset(Dataset):
-    def __init__(self, ts, ys):
-        self.ys = ys
-
-    def __getitem__(self, index):
-        return self.ys[index]
-
-    def __len__(self):
-        return self.ys.shape[0]
-
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -40,9 +29,7 @@ if __name__ == "__main__":
     parser.add_argument("--patience", type=int, required=True)
     parser.add_argument("--lr", type=float, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
-    parser.add_argument(
-        "--model", default="all", choices=["dde", "ode"]
-    )
+    parser.add_argument("--model", default="all", choices=["dde", "ode"])
     parser.add_argument("--data_saving_path", default="../data/", required=False)
     parser.add_argument(
         "--dataset",
@@ -60,7 +47,7 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy") 
+    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy")
     ts_train = np.load(args.data_saving_path + args.dataset + "/train_ts.npy")
     val_data = np.load(args.data_saving_path + args.dataset + "/val_data.npy")
     ts_val = np.load(args.data_saving_path + args.dataset + "/ts_val.npy")
@@ -100,13 +87,13 @@ if __name__ == "__main__":
         1,
         args.patience,
     )
-       
+
     if args.model == "dde":
         print("TRAINNING DDE")
         nb_delay = args.delays
         min_delay, max_delay = (
             ts_train[1],
-            2*ts_train[2],
+            2 * ts_train[2],
         )
 
         list_delays = (min_delay - max_delay) * torch.rand(
@@ -145,7 +132,7 @@ if __name__ == "__main__":
             pod_basis,
             dderom,
             lr_init=lr,
-            lr_final=lr/100,
+            lr_final=lr / 100,
             saving_path=default_dir,
             solver=RK4(),
         )
@@ -153,18 +140,17 @@ if __name__ == "__main__":
         pod_basis.save(default_dir + "/dde/saved_data/")
 
     if args.model == "ode":
-        list_delays= torch.tensor([0.0])
+        list_delays = torch.tensor([0.0])
         trainer = ODETrainer(
             pod_basis,
             dderom,
             lr_init=lr,
-            lr_final=lr/100,
+            lr_final=lr / 100,
             saving_path=default_dir,
             solver=RK4(),
         )
 
         pod_basis.save(default_dir + "/ode/saved_data/")
-
 
     dic_data = {
         "metadata": {
@@ -195,7 +181,9 @@ if __name__ == "__main__":
         }
     }
 
-    with open(default_dir + "/" + str(args.model) + "/hyper_parameters.json", "w") as file:
+    with open(
+        default_dir + "/" + str(args.model) + "/hyper_parameters.json", "w"
+    ) as file:
         json.dump([dic_data], file)
 
     ##### plotting training data #####
@@ -213,7 +201,9 @@ if __name__ == "__main__":
     plt.imshow(np.abs(train_data[rdn_idx] - reconstruction), label="diff")
     plt.colorbar(orientation="horizontal")
     plt.savefig(
-        default_dir + "/" + str(args.model) + "/training_data.png", bbox_inches="tight", dpi=100
+        default_dir + "/" + str(args.model) + "/training_data.png",
+        bbox_inches="tight",
+        dpi=100,
     )
     plt.close()
 
@@ -247,9 +237,10 @@ if __name__ == "__main__":
     for data in test_loader:
         ts_viz, ret, ys = trainer.evaluate(ts_test, data, ts_test.shape[0], False)
         loss_test.append(loss_func(ret, ys).cpu().detach().item())
-    print("test loss", np.mean(loss_test))        
+    print("test loss", np.mean(loss_test))
     torch.save(
-        torch.tensor(np.mean(loss_test)), default_dir + "/" + str(args.model) + "/saved_data/test_loss.pt"
+        torch.tensor(np.mean(loss_test)),
+        default_dir + "/" + str(args.model) + "/saved_data/test_loss.pt",
     )
     k = np.random.randint(0, ys.shape[0])
     trainer.plot_training_prediction_example(

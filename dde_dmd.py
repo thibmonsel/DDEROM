@@ -11,22 +11,11 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 from models import DDE_DMDROM, ODE_DMDROM
 from parametric_ks import to_tensor
-from torchdde import  RK4
+from torchdde import RK4
 from trainer.dmd_dde_trainer import DMDDDETrainer
 from trainer.dmd_ode_trainer import DMDODETrainer
 from pydmd import DMD
 import pickle
-
-
-class MyDataset(Dataset):
-    def __init__(self, ts, ys):
-        self.ys = ys
-
-    def __getitem__(self, index):
-        return self.ys[index]
-
-    def __len__(self):
-        return self.ys.shape[0]
 
 
 if __name__ == "__main__":
@@ -66,12 +55,11 @@ if __name__ == "__main__":
     test_data = np.load(args.data_saving_path + args.dataset + "/test_data.npy")
     ts_test = np.load(args.data_saving_path + args.dataset + "/ts_test.npy")
 
-   
     # Computing train DMD
-    X = train_data[:, :-1].reshape(-1, 128).T  
-    Y = train_data[:, 1:].reshape(-1, 128).T 
+    X = train_data[:, :-1].reshape(-1, 128).T
+    Y = train_data[:, 1:].reshape(-1, 128).T
     dmd = DMD(svd_rank=40, forward_backward=True).fit(X, Y)
-    
+
     print("finished generating data...")
     ts_train = to_tensor(ts_train).to(device)
     ts_val = to_tensor(ts_val).to(device)
@@ -119,9 +107,9 @@ if __name__ == "__main__":
             width_size=width,
             depth=depth,
             activation=activation,
-            dt=dt
+            dt=dt,
         )
-       
+
         dderom = dderom.to(device)
         print(
             "NDDE params",
@@ -156,12 +144,11 @@ if __name__ == "__main__":
                 "dde_model_name": dderom.__class__.__name__,
                 "dde_model_structure": str(dderom).split("\n"),
                 "model_name": dderom.__class__.__name__,
-                "solver" : trainer.solver.__class__.__name__,
+                "solver": trainer.solver.__class__.__name__,
                 "width": width,
                 "depth": depth,
                 "activation": activation.__name__,
                 "optimizer_state_dict": trainer.optimizers.state_dict(),
-    
             }
         }
 
@@ -179,9 +166,9 @@ if __name__ == "__main__":
             width_size=width,
             depth=depth,
             activation=activation,
-            dt=dt
+            dt=dt,
         )
-       
+
         dderom = dderom.to(device)
         print(
             "ODE DMDROM params",
@@ -215,24 +202,22 @@ if __name__ == "__main__":
                 "dde_model_name": dderom.__class__.__name__,
                 "dde_model_structure": str(dderom).split("\n"),
                 "model_name": dderom.__class__.__name__,
-                "solver" : trainer.solver.__class__.__name__,
+                "solver": trainer.solver.__class__.__name__,
                 "width": width,
                 "depth": depth,
                 "activation": activation.__name__,
                 "optimizer_state_dict": trainer.optimizers.state_dict(),
-    
             }
         }
 
         with open(default_dir + "/ode/hyper_parameters.json", "w") as file:
             json.dump([dic_data], file)
 
-
     ##### plotting training data #####
     rdn_idx = np.random.randint(0, train_data.shape[0])
     l = []
     X0 = train_data[rdn_idx, 0].cpu().detach().numpy()
-    for t in ts_train : 
+    for t in ts_train:
         new_X0 = dmd.predict(X0)
         l.append(new_X0)
         X0 = new_X0
@@ -245,10 +230,14 @@ if __name__ == "__main__":
     plt.imshow(train_data[rdn_idx].cpu().detach(), label="Truth")
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 3)
-    plt.imshow(np.abs(train_data[rdn_idx].cpu().detach().numpy() - l.real.T), label="diff")
+    plt.imshow(
+        np.abs(train_data[rdn_idx].cpu().detach().numpy() - l.real.T), label="diff"
+    )
     plt.colorbar(orientation="horizontal")
     plt.savefig(
-        default_dir + "/" + str(args.model) + "/training_data.png", bbox_inches="tight", dpi=100
+        default_dir + "/" + str(args.model) + "/training_data.png",
+        bbox_inches="tight",
+        dpi=100,
     )
     plt.close()
 
@@ -272,17 +261,18 @@ if __name__ == "__main__":
     for data in test_loader:
         ts_viz, ret, ys = trainer.evaluate(ts_test, data, ts_test.shape[0], False)
         loss_test.append(loss_func(ret, ys).cpu().detach().item())
-    print("test loss", np.mean(loss_test))        
+    print("test loss", np.mean(loss_test))
     torch.save(
-        torch.tensor(np.mean(loss_test)), default_dir +"/" + str(args.model) + "/saved_data/test_loss.pt"
+        torch.tensor(np.mean(loss_test)),
+        default_dir + "/" + str(args.model) + "/saved_data/test_loss.pt",
     )
     k = np.random.randint(0, ys.shape[0])
     ts_eval, ret, ys = trainer.evaluate(
-                ts_train,
-                data,
-                ts_train.shape[0],
-                True,
-            )
+        ts_train,
+        data,
+        ts_train.shape[0],
+        True,
+    )
     trainer.plot_training_prediction_example(
         ts_eval.cpu().detach().numpy(),
         ys[k].detach().cpu().numpy(),

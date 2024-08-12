@@ -66,7 +66,7 @@ class DMDDDETrainer(BaseTrainer):
         freeze_delay_weights=False,
         discretize_then_optimize=False,
     ):
-    
+
         if discretize_then_optimize:
             print(
                 "Your are using discretize then optimize therefore you cannot learn delays"
@@ -94,7 +94,7 @@ class DMDDDETrainer(BaseTrainer):
                         if i == 0:
                             param.requires_grad = False
                             break
-                t = time.time()                
+                t = time.time()
                 ts_eval, ret, ys = self.evaluate(
                     ts_train,
                     data,
@@ -140,16 +140,16 @@ class DMDDDETrainer(BaseTrainer):
                     delay_saving_path = self.saving_path + f"/delays_evolution/"
                     lr_saving_path = self.saving_path + "/evol_lr.png"
 
-                    if ys.ndim > 3 : 
+                    if ys.ndim > 3:
                         j = torch.randint(high=ys.shape[1], low=1, size=())
                         self.plot_training_prediction_example(
                             ts_eval.cpu().detach().numpy(),
                             ys[k, j].detach().cpu().numpy(),
                             ret[k, j].detach().cpu().numpy(),
                             training_prediction_example_path,
-                            ndim_large=True
+                            ndim_large=True,
                         )
-                    else : 
+                    else:
                         self.plot_training_prediction_example(
                             ts_eval.cpu().detach().numpy(),
                             ys[k].detach().cpu().numpy(),
@@ -337,23 +337,23 @@ class DMDDDETrainer(BaseTrainer):
             if plot_last_test_batch:
                 k = torch.randint(high=ys.shape[0], size=())
                 saving_path = self.saving_path + f"/last_test_pred_batch{i}.png"
-                if ys.ndim > 3 : 
+                if ys.ndim > 3:
                     j = torch.randint(high=ys.shape[1], low=1, size=())
                     self.plot_training_prediction_example(
                         ts_eval.cpu().detach().numpy(),
                         ys[k, j].detach().cpu().numpy(),
                         ret[k, j].detach().cpu().numpy(),
                         saving_path,
-                        ndim_large=True
+                        ndim_large=True,
                     )
-                else : 
+                else:
                     self.plot_training_prediction_example(
                         ts_eval.cpu().detach().numpy(),
                         ys[k].detach().cpu().numpy(),
                         ret[k].detach().cpu().numpy(),
                         saving_path,
                     )
-            
+
         return torch.tensor(eval_losses)
 
     def compare_statistics(self, data_gt, data_pred, saving_path):
@@ -400,24 +400,27 @@ class DMDDDETrainer(BaseTrainer):
         ts, y_truth, y_pred, saving_path, normalize=False, ndim_large=False
     ):
         extend_range = [0, 22, ts[-1], ts[0]] if not ndim_large else None
-        diff = np.abs(y_truth - y_pred) 
+        diff = np.abs(y_truth - y_pred)
         mini = min(np.min(y_truth), np.min(y_pred))
         maxi = max(np.max(y_truth), np.max(y_pred))
         fig, (ax0, ax1, ax2) = plt.subplots(1, 3)
         im0 = ax0.imshow(
-            y_pred.T, extent=extend_range,vmin=mini, vmax=maxi, label="reconstruction"
+            y_pred.T, extent=extend_range, vmin=mini, vmax=maxi, label="reconstruction"
         )
         plt.colorbar(im0, ax=ax0, location="bottom")
         ax0.set_xlabel("x")
         ax0.set_ylabel("t")
-        im1 = ax1.imshow(y_truth.T, extent=extend_range,vmin=mini, vmax=maxi,label="Truth")
+        im1 = ax1.imshow(
+            y_truth.T, extent=extend_range, vmin=mini, vmax=maxi, label="Truth"
+        )
         plt.colorbar(im1, ax=ax1, location="bottom")
         ax1.set_xlabel("x")
         if normalize:
             im2 = ax2.imshow(
                 diff.T,
                 extent=extend_range,
-                vmin=mini, vmax=maxi,
+                vmin=mini,
+                vmax=maxi,
                 label="diff",
                 # norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),
             )
@@ -425,7 +428,8 @@ class DMDDDETrainer(BaseTrainer):
             im2 = ax2.imshow(
                 diff.T,
                 extent=extend_range,
-                vmin=0, vmax=maxi,
+                vmin=0,
+                vmax=maxi,
                 label="diff",
                 # norm=colors.Normalize(vmin=10e-5, vmax=np.max(diff)),
             )

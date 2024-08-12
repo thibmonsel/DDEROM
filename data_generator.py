@@ -1,13 +1,10 @@
 import argparse
 import json
 import os
-import gdown
-import h5py
 import numpy as np
 import torch
-import shutil
-
 from parametric_ks import ParametricKS
+
 
 def check_split_indices(ys, saving_path, nb_split_indices):
     for i in range(1, nb_split_indices + 1):
@@ -16,7 +13,11 @@ def check_split_indices(ys, saving_path, nb_split_indices):
             val_len = int(ys.shape[0] * 0.9)
             indices = np.arange(ys.shape[0])
             np.random.shuffle(indices)
-            train_indices, val_len_indices, test_indices = indices[:train_len], indices[train_len:val_len], indices[val_len:]
+            train_indices, val_len_indices, test_indices = (
+                indices[:train_len],
+                indices[train_len:val_len],
+                indices[val_len:],
+            )
             torch.save(train_indices, saving_path + f"/train_indices_{i}.pt")
             torch.save(test_indices, saving_path + f"/test_indices_{i}.pt")
             torch.save(val_len_indices, saving_path + f"/val_indices_{i}.pt")
@@ -29,7 +30,15 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=np.random.randint(0, 1000))
     parser.add_argument(
         "--dataset",
-        choices=["ks_rom", "ns_V1e-3_N5000_T50", "kolmogorov_64", "kolmogorov_128", "kolmogorov_32", "kolmogorov_32_2", "kolmogorov_32_big"],
+        choices=[
+            "ks_rom",
+            "ns_V1e-3_N5000_T50",
+            "kolmogorov_64",
+            "kolmogorov_128",
+            "kolmogorov_32",
+            "kolmogorov_32_2",
+            "kolmogorov_32_big",
+        ],
     )
     parser.add_argument("--dataset_saving_path", default="../data/")
     args = parser.parse_args()
@@ -106,32 +115,39 @@ if __name__ == "__main__":
             ) as file:
                 json.dump([dic_data], file)
 
-
     if args.dataset == "kolmogorov_64":
-        if any(file.startswith("train_indices.npy") for file in os.listdir(saving_path)):
+        if any(
+            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
+        ):
             pass
-        else:            
+        else:
             data = np.load(saving_path + "/data.npy")
             check_split_indices(data, saving_path, 1)
 
     if args.dataset == "kolmogorov_128":
-        if any(file.startswith("train_indices.npy") for file in os.listdir(saving_path)):
+        if any(
+            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
+        ):
             pass
-        else:            
+        else:
             data = np.load(saving_path + "/data.npy")
             check_split_indices(data, saving_path, 1)
 
     if args.dataset == "kolmogorov_32":
-        if any(file.startswith("train_indices.npy") for file in os.listdir(saving_path)):
+        if any(
+            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
+        ):
             pass
-        else:            
+        else:
             data = np.load(saving_path + "/data.npy")
             check_split_indices(data, saving_path, 1)
 
     if args.dataset == "kolmogorov_32_2":
-        if any(file.startswith("train_indices.npy") for file in os.listdir(saving_path)):
+        if any(
+            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
+        ):
             pass
-        else:            
+        else:
             data = np.load(saving_path + "/kolmogorov_32_ys_2.npy")
             ts = np.load(saving_path + "/kolmogorov_32_ts_2.npy")
             np.save(saving_path + "/data.npy", data)
@@ -139,9 +155,11 @@ if __name__ == "__main__":
             check_split_indices(data, saving_path, 1)
 
     if args.dataset == "kolmogorov_32_big":
-        if any(file.startswith("train_indices.npy") for file in os.listdir(saving_path)):
+        if any(
+            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
+        ):
             pass
-        else:            
+        else:
             data = np.load(saving_path + "/kolmogorov_32_ys_big.npy")
             ts = np.load(saving_path + "/kolmogorov_32_ts_big.npy")
             np.save(saving_path + "/data.npy", data)

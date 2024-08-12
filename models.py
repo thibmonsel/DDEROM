@@ -12,6 +12,7 @@ def to_tensor(array):
     else:
         return tens.to(torch.get_default_dtype())
 
+
 class NODE(nn.Module):
     def __init__(self, in_size, out_size, width_size, depth, activation=nn.ReLU):
         super().__init__()
@@ -204,7 +205,7 @@ class DDE_DMDROM(nn.Module):
                 to_tensor(torch.diag(torch.log(to_tensor(self.dmd.eigs))) / self.dt),
                 torch.linalg.pinv(to_tensor(self.dmd.modes)),
             ]
-        ).real 
+        ).real
         self.aux = aux.to(self.delays.device, self.delays.dtype)
 
     def forward(self, t, z, args, *, history):
@@ -212,8 +213,9 @@ class DDE_DMDROM(nn.Module):
 
     def batch_eval(self, z):
         """X_batch to one time step corresponds to [N, #features]"""
-        
+
         return torch.einsum("ij,jb->bi", self.aux, z.T)
+
 
 class ODE_DMDROM(nn.Module):
     def __init__(
@@ -250,6 +252,7 @@ class ODE_DMDROM(nn.Module):
     def batch_eval(self, z):
         """X_batch to one time step corresponds to [N, #features]"""
         return torch.einsum("ij,jb->bi", self.A, z.T)
+
 
 class ConvNet(nn.Module):
     def __init__(self, data_size, mem_channel_size, depth=2, activation=nn.ReLU):
@@ -448,7 +451,9 @@ class DDE_DMDROM_NS(nn.Module):
         self.flat = nn.Flatten()
 
     def forward(self, t, z, args, *, history):
-        return self.batch_eval(z) + self.residual(torch.stack([z, *history], dim=1)).squeeze(1)
+        return self.batch_eval(z) + self.residual(
+            torch.stack([z, *history], dim=1)
+        ).squeeze(1)
 
     def batch_eval(self, z):
         """X_batch to one time step corresponds to [N, #features]"""
@@ -473,6 +478,7 @@ class ODE_DMDROM_NS(nn.Module):
     def batch_eval(self, z):
         """X_batch to one time step corresponds to [N, #features]"""
         return torch.einsum("ij,jb->bi", self.A, self.flat(z).T).reshape(z.shape)
+
 
 class DDEROMNODE(nn.Module):
     def __init__(
@@ -499,11 +505,7 @@ class DDEROMNODE(nn.Module):
         self.modes = modes
 
     def forward(self, t, z, args):
-        return (
-            self.residual(z)
-            + self.linear_part(z)
-            + self.nl_part(z)
-        )
+        return self.residual(z) + self.linear_part(z) + self.nl_part(z)
 
     def get_z_exp(self, z):
         return torch.cat([torch.ones((z.shape[0], 1)).to(z.device, z.dtype), z], axis=1)

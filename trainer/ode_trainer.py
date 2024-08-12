@@ -66,7 +66,7 @@ class ODETrainer(BaseTrainer):
                 if freeze_vf_weights:
                     for i, param in enumerate(self.model.parameters()):
                         param.requires_grad = False
-                
+
                 t = time.time()
                 ts_eval, ret, ys = self.evaluate(
                     ts_train,
@@ -199,7 +199,6 @@ class ODETrainer(BaseTrainer):
 
             losses.append(mean(tmp_loss))
             length_traj.append(init_ts_length)
-
 
     def evaluate(self, ts, data, init_ts_length, discretize_then_optimize):
         ts_train = ts[:init_ts_length]

@@ -37,7 +37,7 @@ if __name__ == "__main__":
     torch.manual_seed(args.seed)
     torch.set_default_dtype(torch.float32)
     default_dir = os.environ["default_dir"]
-   
+
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     # Computing train DMD
     X = train_data[:, :-1].reshape(-1, train_data.shape[-1] ** 2).T
     Y = train_data[:, 1:].reshape(-1, train_data.shape[-1] ** 2).T
-    dmd = DMD(svd_rank= 64, forward_backward=True).fit(X, Y)
+    dmd = DMD(svd_rank=64, forward_backward=True).fit(X, Y)
 
     A = torch.linalg.multi_dot(
         [
@@ -103,9 +103,9 @@ if __name__ == "__main__":
     X0 = train_data[rdn_idx, 0].cpu().detach().numpy().reshape(-1)
     for t in ts_train:
         new_X0 = dmd.predict(X0)
-        l.append(new_X0.reshape(train_data.shape[-2],train_data.shape[-1]))
+        l.append(new_X0.reshape(train_data.shape[-2], train_data.shape[-1]))
         X0 = new_X0
-    l = np.stack(l, axis=0) 
+    l = np.stack(l, axis=0)
 
     plt.subplot(1, 3, 1)
     plt.imshow(l.real[0], label="DMD Rollout Prediction")
@@ -157,6 +157,8 @@ if __name__ == "__main__":
     )
 
     loss_fn = nn.MSELoss()
-    test_loss = loss_fn(test_data[:, n_warmup : ts_test.shape[0]], torch.concat(l, dim=0)[:, :, 0, ...]).item()
+    test_loss = loss_fn(
+        test_data[:, n_warmup : ts_test.shape[0]], torch.concat(l, dim=0)[:, :, 0, ...]
+    ).item()
     print("Test loss", test_loss)
     torch.save(test_loss, trainer.checkpoint_path + "test_loss.pt")
