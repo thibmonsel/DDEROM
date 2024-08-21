@@ -99,6 +99,7 @@ if __name__ == "__main__":
         print("Init delays", list_delays)
 
         dt = ts_train[1] - ts_train[0]
+        dt.to(device)
         dderom = DDE_DMDROM(
             delays=list_delays,
             dmd=dmd,
@@ -159,6 +160,7 @@ if __name__ == "__main__":
 
         dt = ts_train[1] - ts_train[0]
         dt = dt
+        dt.to(device)
         dderom = ODE_DMDROM(
             dmd=dmd,
             in_size=train_data.shape[-1],

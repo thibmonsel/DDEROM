@@ -201,12 +201,13 @@ class DDE_DMDROM(nn.Module):
         self.dt = dt
         aux = torch.linalg.multi_dot(
             [
-                to_tensor(self.dmd.modes),
-                to_tensor(torch.diag(torch.log(to_tensor(self.dmd.eigs))) / self.dt),
-                torch.linalg.pinv(to_tensor(self.dmd.modes)),
+                to_tensor(self.dmd.modes).to(self.dt.device),
+                to_tensor(torch.diag(torch.log(to_tensor(self.dmd.eigs))).to(self.dt.device) / self.dt),
+                torch.linalg.pinv(to_tensor(self.dmd.modes).to(self.dt.device)),
             ]
         ).real
-        self.aux = aux.to(self.delays.device, self.delays.dtype)
+        self.A = aux.to(self.delays.device, self.delays.dtype)
+        
 
     def forward(self, t, z, args, *, history):
         return self.residual(torch.cat([z, *history], dim=-1)) + self.batch_eval(z)
@@ -214,7 +215,7 @@ class DDE_DMDROM(nn.Module):
     def batch_eval(self, z):
         """X_batch to one time step corresponds to [N, #features]"""
 
-        return torch.einsum("ij,jb->bi", self.aux, z.T)
+        return torch.einsum("ij,jb->bi", self.A, z.T)
 
 
 class ODE_DMDROM(nn.Module):
@@ -235,15 +236,14 @@ class ODE_DMDROM(nn.Module):
             activation_layer=activation,
         )
         self.dt = dt
-        self.A = torch.linalg.multi_dot(
+        aux = torch.linalg.multi_dot(
             [
-                torch.tensor(dmd.modes, device=dt.device),
-                torch.diag(torch.log(torch.tensor(dmd.eigs, device=dt.device)))
-                / self.dt,
-                torch.linalg.pinv(torch.tensor(dmd.modes, device=dt.device)),
+                to_tensor(self.dmd.modes).to(self.dt.device),
+                to_tensor(torch.diag(torch.log(to_tensor(self.dmd.eigs))).to(self.dt.device) / self.dt),
+                torch.linalg.pinv(to_tensor(self.dmd.modes).to(self.dt.device)),
             ]
-        )
-        self.A = self.A.to(dt.device, dt.dtype)
+        ).real
+        self.A = aux.to(self.delays.device, self.delays.dtype)
         # self.register_buffer('A', self.A)
 
     def forward(self, t, z, args):
@@ -253,30 +253,6 @@ class ODE_DMDROM(nn.Module):
         """X_batch to one time step corresponds to [N, #features]"""
         return torch.einsum("ij,jb->bi", self.A, z.T)
 
-
-class ConvNet(nn.Module):
-    def __init__(self, data_size, mem_channel_size, depth=2, activation=nn.ReLU):
-        super().__init__()
-        self.data_size = data_size
-        layers = [
-            nn.Conv2d(1 + mem_channel_size, 5 * mem_channel_size - 1, 3, padding=1),
-            activation(),
-        ]
-        for _ in range(1, depth):
-            layers.extend(
-                [
-                    nn.Conv2d(
-                        5 * mem_channel_size - 1, 5 * mem_channel_size - 1, 3, padding=1
-                    ),
-                    activation(),
-                ]
-            )
-        layers.append(nn.Conv2d(5 * mem_channel_size - 1, 1, 3, padding=1))
-
-        self.layers = nn.Sequential(*layers)
-
-    def forward(self, z):
-        return self.layers(z).reshape(-1, *self.data_size)
 
 
 class Unet2015(nn.Module):
@@ -480,7 +456,7 @@ class ODE_DMDROM_NS(nn.Module):
         return torch.einsum("ij,jb->bi", self.A, self.flat(z).T).reshape(z.shape)
 
 
-class DDEROMNODE(nn.Module):
+class ODEROM(nn.Module):
     def __init__(
         self,
         modes,

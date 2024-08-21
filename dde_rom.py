@@ -11,7 +11,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 
 from garlerkin_rom import QuadraticGalerkinROM
-from models import DDEROM, DDEROMNODE
+from models import DDEROM, ODEROM
 from parametric_ks import ParametricKS, to_tensor
 from pod_basis import PODBasis
 from torchdde import RK4
@@ -112,8 +112,10 @@ if __name__ == "__main__":
             depth=depth,
             activation=activation,
         )
+        dderom = dderom.to(device)
+
     if args.model == "ode":
-        dderom = DDEROMNODE(
+        dderom = ODEROM(
             modes=pod_basis.modes,
             rom=ks_rom,
             in_size=n_modes,
