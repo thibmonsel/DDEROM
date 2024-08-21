@@ -26,80 +26,6 @@ class NODE(nn.Module):
         return self.mlp(z)
 
 
-class ConvNDDE(nn.Module):
-    def __init__(
-        self,
-        delays,
-        in_size,
-        out_size,
-        depth,
-        activation=nn.ReLU,
-    ):
-        super().__init__()
-        self.in_dim = in_size * (1 + len(delays))
-        seq = [nn.Conv1d(1 + len(delays), 32, 3, padding=1), activation()]
-        for i in range(depth - 1):
-            seq.append(nn.Conv1d(32, 32, 3, padding=1))
-            seq.append(activation())
-        seq.append(nn.Flatten())
-        seq.append(nn.Linear(32 * in_size, 32 * in_size // 2))
-        seq.append(activation())
-        seq.append(nn.Linear(32 * in_size // 2, out_size))
-        self.conv = nn.Sequential(*seq)
-
-    def forward(self, x):
-        return self.conv(x)
-
-
-class ConvDDEROM(nn.Module):
-    def __init__(
-        self,
-        delays,
-        modes,
-        rom,
-        in_size,
-        out_size,
-        width_size,
-        depth,
-        activation=nn.ReLU,
-    ):
-        super().__init__()
-        self.in_dim = in_size * (1 + len(delays))
-        self.delays = torch.nn.Parameter(delays)
-        self.conv = ConvNDDE(self.delays, in_size, out_size, depth, activation)
-        self.rom = rom
-        self.linear = nn.parameter.Parameter(
-            to_tensor(rom.linear_proj_op), requires_grad=False
-        )
-        self.nl = nn.parameter.Parameter(to_tensor(rom.nl_proj_op), requires_grad=False)
-        self.modes = modes
-
-    def forward(self, t, z, args, *, history):
-        return (
-            self.conv(torch.stack([z, *history], dim=-1).permute(0, 2, 1))
-            + self.linear_part(z)
-            + self.nl_part(z)
-        )
-
-    def get_z_exp(self, z):
-        return torch.cat([torch.ones((z.shape[0], 1)).to(z.device, z.dtype), z], axis=1)
-
-    def linear_part(self, z):
-        z_exp = self.get_z_exp(z)
-        ret = torch.matmul(self.linear, z_exp.T).T
-        return ret
-
-    def nl_part(self, z):
-        z_exp = self.get_z_exp(z)
-        r = torch.einsum("lij,bj->bli", self.nl, z_exp)
-        nl_part = torch.einsum("bil,bi->bl", r, z_exp)
-        return nl_part
-
-    def call_rom(self, t, z, args):
-        ret = self.linear_part(z) + self.nl_part(z)
-        return ret
-
-
 class NDDE(nn.Module):
     def __init__(
         self,
@@ -202,12 +128,14 @@ class DDE_DMDROM(nn.Module):
         aux = torch.linalg.multi_dot(
             [
                 to_tensor(self.dmd.modes).to(self.dt.device),
-                to_tensor(torch.diag(torch.log(to_tensor(self.dmd.eigs))).to(self.dt.device) / self.dt),
+                to_tensor(
+                    torch.diag(torch.log(to_tensor(self.dmd.eigs))).to(self.dt.device)
+                    / self.dt
+                ),
                 torch.linalg.pinv(to_tensor(self.dmd.modes).to(self.dt.device)),
             ]
         ).real
         self.A = aux.to(self.delays.device, self.delays.dtype)
-        
 
     def forward(self, t, z, args, *, history):
         return self.residual(torch.cat([z, *history], dim=-1)) + self.batch_eval(z)
@@ -239,7 +167,10 @@ class ODE_DMDROM(nn.Module):
         aux = torch.linalg.multi_dot(
             [
                 to_tensor(self.dmd.modes).to(self.dt.device),
-                to_tensor(torch.diag(torch.log(to_tensor(self.dmd.eigs))).to(self.dt.device) / self.dt),
+                to_tensor(
+                    torch.diag(torch.log(to_tensor(self.dmd.eigs))).to(self.dt.device)
+                    / self.dt
+                ),
                 torch.linalg.pinv(to_tensor(self.dmd.modes).to(self.dt.device)),
             ]
         ).real
@@ -252,7 +183,6 @@ class ODE_DMDROM(nn.Module):
     def batch_eval(self, z):
         """X_batch to one time step corresponds to [N, #features]"""
         return torch.einsum("ij,jb->bi", self.A, z.T)
-
 
 
 class Unet2015(nn.Module):
@@ -482,59 +412,6 @@ class ODEROM(nn.Module):
 
     def forward(self, t, z, args):
         return self.residual(z) + self.linear_part(z) + self.nl_part(z)
-
-    def get_z_exp(self, z):
-        return torch.cat([torch.ones((z.shape[0], 1)).to(z.device, z.dtype), z], axis=1)
-
-    def linear_part(self, z):
-        z_exp = self.get_z_exp(z)
-        ret = torch.matmul(self.linear, z_exp.T).T
-        return ret
-
-    def nl_part(self, z):
-        z_exp = self.get_z_exp(z)
-        r = torch.einsum("lij,bj->bli", self.nl, z_exp)
-        nl_part = torch.einsum("bil,bi->bl", r, z_exp)
-        return nl_part
-
-    def call_rom(self, t, z, args):
-        ret = self.linear_part(z) + self.nl_part(z)
-        return ret
-
-
-class DDEROM(nn.Module):
-    def __init__(
-        self,
-        delays,
-        modes,
-        rom,
-        in_size,
-        out_size,
-        width_size,
-        depth,
-        activation=nn.ReLU,
-    ):
-        super().__init__()
-        self.in_dim = in_size * (1 + len(delays))
-        self.delays = torch.nn.Parameter(delays)
-        self.residual = MLP(
-            self.in_dim,
-            hidden_channels=depth * [width_size] + [out_size],
-            activation_layer=activation,
-        )
-        self.rom = rom
-        self.linear = nn.parameter.Parameter(
-            to_tensor(rom.linear_proj_op), requires_grad=False
-        )
-        self.nl = nn.parameter.Parameter(to_tensor(rom.nl_proj_op), requires_grad=False)
-        self.modes = modes
-
-    def forward(self, t, z, args, *, history):
-        return (
-            self.residual(torch.cat([z, *history], dim=-1))
-            + self.linear_part(z)
-            + self.nl_part(z)
-        )
 
     def get_z_exp(self, z):
         return torch.cat([torch.ones((z.shape[0], 1)).to(z.device, z.dtype), z], axis=1)
