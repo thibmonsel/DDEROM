@@ -32,8 +32,6 @@ if __name__ == "__main__":
         "--dataset",
         choices=[
             "ks_rom",
-            "kolmogorov_32",
-            "kolmogorov_32_2",
             "kolmogorov_32_big",
         ],
     )
@@ -112,35 +110,25 @@ if __name__ == "__main__":
             ) as file:
                 json.dump([dic_data], file)
 
-    if args.dataset == "kolmogorov_32":
-        if any(
-            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
-        ):
-            pass
-        else:
-            data = np.load(saving_path + "/data.npy")
-            check_split_indices(data, saving_path, 1)
-
-    if args.dataset == "kolmogorov_32_2":
-        if any(
-            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
-        ):
-            pass
-        else:
-            data = np.load(saving_path + "/kolmogorov_32_ys_2.npy")
-            ts = np.load(saving_path + "/kolmogorov_32_ts_2.npy")
-            np.save(saving_path + "/data.npy", data)
-            np.save(saving_path + "/ts.npy", ts)
-            check_split_indices(data, saving_path, 1)
-
     if args.dataset == "kolmogorov_32_big":
+        """ Code to generate data from jax-cfd collocated demo ipynb
+        Function run_collocated is defined in the jax-cfd collocated demo ipynb
+
+        for i in tqdm(range(1024 + 100 )): 
+            ds = run_collocated(size=32, seed=i, inner_steps=1, outer_steps=100)
+            l.append(np.array(vorticity(ds)[:]))
+
+        np.save("kolmogorov_32_ys_big.npy", np.stack(l))
+        np.save("kolmogorov_32_ts_big.npy", np.array(ds.time))
+        """
+        
         if any(
             file.startswith("train_indices.npy") for file in os.listdir(saving_path)
         ):
             pass
         else:
-            data = np.load(saving_path + "/kolmogorov_32_ys_big.npy")
-            ts = np.load(saving_path + "/kolmogorov_32_ts_big.npy")
+            data = np.load(saving_path + "/kolmogorov_32_big_ys.npy")
+            ts = np.load(saving_path + "/kolmogorov_32_big_ts.npy")
             np.save(saving_path + "/data.npy", data)
             np.save(saving_path + "/ts.npy", ts)
             check_split_indices(data, saving_path, 1)
