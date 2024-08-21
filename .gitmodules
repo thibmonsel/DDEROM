@@ -1,0 +1,3 @@
+[submodule "cd_rom_public"]
+	path = cd_rom_public
+	url = https://github.com/thibmonsel/cd_rom_public.git
