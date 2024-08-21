@@ -32,8 +32,6 @@ if __name__ == "__main__":
         "--dataset",
         choices=[
             "ks_rom",
-            "kolmogorov_64",
-            "kolmogorov_128",
             "kolmogorov_32",
             "kolmogorov_32_2",
             "kolmogorov_32_big",
@@ -113,24 +111,6 @@ if __name__ == "__main__":
                 saving_path + "/data_generation_hyper_parameters.json", "w"
             ) as file:
                 json.dump([dic_data], file)
-
-    if args.dataset == "kolmogorov_64":
-        if any(
-            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
-        ):
-            pass
-        else:
-            data = np.load(saving_path + "/data.npy")
-            check_split_indices(data, saving_path, 1)
-
-    if args.dataset == "kolmogorov_128":
-        if any(
-            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
-        ):
-            pass
-        else:
-            data = np.load(saving_path + "/data.npy")
-            check_split_indices(data, saving_path, 1)
 
     if args.dataset == "kolmogorov_32":
         if any(
