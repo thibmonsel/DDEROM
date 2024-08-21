@@ -32,7 +32,6 @@ if __name__ == "__main__":
         "--dataset",
         choices=[
             "ks_rom",
-            "ns_V1e-3_N5000_T50",
             "kolmogorov_64",
             "kolmogorov_128",
             "kolmogorov_32",
@@ -79,12 +78,12 @@ if __name__ == "__main__":
                 testset_size, ts_test.cpu().numpy()
             )
 
-            train_data = train_data[:, 300:]
-            val_data = val_data[:, 300:]
-            test_data = test_data[:, 300:]
-            ts_train = ts_train[:-300].cpu().numpy()
-            ts_val = ts_val[:-300].cpu().numpy()
-            ts_test = ts_test[:-300].cpu().numpy()
+            train_data = train_data[:, 300:600]
+            val_data = val_data[:, 300:600]
+            test_data = test_data[:, 300:600]
+            ts_train = ts_train[:300].cpu().numpy()
+            ts_val = ts_val[:300].cpu().numpy()
+            ts_test = ts_test[:300].cpu().numpy()
 
             dic_data = {
                 "seed": args.seed,
