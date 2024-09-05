@@ -1,13 +1,12 @@
 import os
 import sys
-import pickle
 
 # dirty way of doing it should do __init__ instead
 sys.path.insert(1, os.getcwd() + "/../")
 from torch.utils.data import DataLoader
 import numpy as np
 import torch
-from parametric_ks import to_tensor
+from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 from cd_rom_public.cd_rom.cdrom import DMDCDROM
 from cd_rom_public.cd_rom import training_assets

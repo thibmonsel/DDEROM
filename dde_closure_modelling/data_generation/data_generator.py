@@ -3,9 +3,8 @@ import json
 import os
 import numpy as np
 import torch
-from parametric_ks import ParametricKS
+from dde_closure_modelling.models.parametric_ks import ParametricKS
 import subprocess
-import os
 import sys
 
 

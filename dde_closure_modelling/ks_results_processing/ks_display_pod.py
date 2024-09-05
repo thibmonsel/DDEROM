@@ -14,9 +14,9 @@ from torch.utils.data import DataLoader
 from cd_rom_public.cd_rom import KS, KS_system, cdrom, rom, training_assets
 from dde_closure_modelling.models.garlerkin_rom import QuadraticGalerkinROM
 from dde_closure_modelling.models.models import DDEROM
-from parametric_ks import ParametricKS as PKS
-from parametric_ks import to_tensor
-from pod_basis import PODBasis
+from dde_closure_modelling.models.parametric_ks import ParametricKS as PKS
+from dde_closure_modelling.models import to_tensor
+from dde_closure_modelling.models.pod_basis import PODBasis
 from torchdde import RK4
 from trainer.dde_trainer import DDETrainer
 

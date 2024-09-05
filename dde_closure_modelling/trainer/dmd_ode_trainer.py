@@ -1,6 +1,5 @@
 import os
 import time
-import warnings
 from statistics import mean
 
 import matplotlib.pyplot as plt
@@ -8,7 +7,6 @@ import numpy as np
 import seaborn as sns
 import torch
 import torch.nn as nn
-from matplotlib import colors
 
 from torchdde import Euler, odesolve_adjoint
 from trainer.base_trainer import BaseTrainer

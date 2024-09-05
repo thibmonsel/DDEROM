@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from pydmd import DMD
-from parametric_ks import to_tensor
+from dde_closure_modelling.models import to_tensor
 import torch.nn as nn
 from torchdde import RK4
 from trainer.dmd_dde_trainer import DMDDDETrainer

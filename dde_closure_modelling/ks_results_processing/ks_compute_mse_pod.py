@@ -8,14 +8,13 @@ import warnings
 import pandas as pd
 import numpy as np
 import torch
-from parametric_ks import to_tensor
+from dde_closure_modelling.models import to_tensor, ParametricKS as PKS, PODBasis
 from torch.utils.data import DataLoader
 from cd_rom_public.cd_rom import training_assets
 from cd_rom_public.cd_rom import KS, cdrom, rom, training_assets
 from dde_closure_modelling.models.garlerkin_rom import QuadraticGalerkinROM
 from dde_closure_modelling.models.models import DDEROM, ODEROM
-from parametric_ks import ParametricKS as PKS
-from pod_basis import PODBasis
+
 from torchdde import RK4
 from trainer.dde_trainer import DDETrainer
 from trainer.ode_trainer import ODETrainer

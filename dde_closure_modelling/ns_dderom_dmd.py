@@ -13,7 +13,7 @@ from pydmd import DMD
 from torchdde import RK4
 from dde_closure_modelling.models.models import DDE_DMDROM_NS
 from trainer.dmd_dde_trainer import DMDDDETrainer
-from parametric_ks import to_tensor
+from  dde_closure_modelling.models import to_tensor
 from functorch.experimental import replace_all_batch_norm_modules_
 
 if __name__ == "__main__":

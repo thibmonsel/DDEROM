@@ -8,12 +8,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 
 from dde_closure_modelling.models.garlerkin_rom import QuadraticGalerkinROM
-from dde_closure_modelling.models.models import DDEROM, ODEROM
-from parametric_ks import ParametricKS, to_tensor
-from pod_basis import PODBasis
+from dde_closure_modelling.models.models import DDEROM, ODEROM, to_tensor
+from dde_closure_modelling.models.parametric_ks import ParametricKS
+from dde_closure_modelling.models.pod_basis import PODBasis
 from torchdde import RK4
 from trainer.dde_trainer import DDETrainer
 from trainer.ode_trainer import ODETrainer

@@ -1,6 +1,6 @@
 import numpy as np
 from jaxtyping import Float
-from pod_basis import PODBasis
+from dde_closure_modelling.models.pod_basis import PODBasis
 
 
 class QuadraticGalerkinROM:

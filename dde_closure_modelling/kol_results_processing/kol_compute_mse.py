@@ -1,16 +1,14 @@
 import os
 import sys
-import pickle
 
 # dirty way of doing it should do __init__ instead
 sys.path.insert(1, os.getcwd() + "/../")
 
 import numpy as np
 import torch
-from parametric_ks import to_tensor
+from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 
-from parametric_ks import to_tensor
 from torchdde import RK4
 from trainer.dmd_dde_trainer import DMDDDETrainer
 from trainer.dmd_ode_trainer import DMDODETrainer

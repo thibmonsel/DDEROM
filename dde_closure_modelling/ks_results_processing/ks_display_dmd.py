@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 from cd_rom_public.cd_rom import training_assets
 from cd_rom_public.cd_rom.cdrom import DMDCDROM
 from pydmd import DMD
-from parametric_ks import to_tensor
+from dde_closure_modelling.models import to_tensor
 import torch.nn as nn
 from torchdde import RK4
 from trainer.dmd_dde_trainer import DMDDDETrainer

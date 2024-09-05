@@ -7,7 +7,7 @@ sys.path.insert(1, os.getcwd() + "/../")
 
 import numpy as np
 import torch
-from parametric_ks import to_tensor
+from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 from torchdde import RK4
 from trainer.dmd_dde_trainer import DMDDDETrainer
@@ -15,7 +15,6 @@ from trainer.dmd_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
 import random
 import matplotlib.pyplot as plt
-import matplotlib
 import seaborn as sns
 import torch.nn as nn
 from functorch.experimental import replace_all_batch_norm_modules_

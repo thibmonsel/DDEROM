@@ -9,7 +9,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from cd_rom_public.cd_rom import KS, cdrom, rom, training_assets
-from parametric_ks import to_tensor
+from dde_closure_modelling.models import to_tensor
 
 if __name__ == "__main__":
     matplotlib.use("Agg")

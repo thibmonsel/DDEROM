@@ -11,7 +11,7 @@ from pydmd import DMD
 
 from cd_rom_public.cd_rom import training_assets
 from cd_rom_public.cd_rom.cdrom import DMDCDROM
-from dde_closure_modelling.models.parametric_ks import to_tensor
+from dde_closure_modelling.models import to_tensor
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
