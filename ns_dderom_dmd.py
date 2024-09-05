@@ -52,7 +52,6 @@ if __name__ == "__main__":
         torch.load("../data/" + str(args.dataset) + "/test_indices_1.pt"),
     )
 
-    # train_data, val_data, test_data = data, data, data
     train_data, val_data, test_data = data[train_idx], data[val_idx], data[test_idx]
     print(train_data.shape, val_data.shape, test_data.shape, ts_train.shape)
 

@@ -4,7 +4,21 @@ import os
 import numpy as np
 import torch
 from parametric_ks import ParametricKS
+import subprocess
+import os
+import sys
 
+def setup_jax_cfd():
+    try:
+        subprocess.run(["git", "clone", "https://github.com/google/jax-cfd.git"], check=True)
+        os.chdir("jax-cfd")
+        subprocess.run([sys.executable, "-m", "pip", "install", "jaxlib"], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-e", ".[complete]"], check=True)
+        os.chdir("..")
+    except subprocess.CalledProcessError as e:
+        print(f"An error occurred during the setup: {e}")
+    except OSError as e:
+        print(f"An OS error occurred: {e}")
 
 def check_split_indices(ys, saving_path, nb_split_indices):
     for i in range(1, nb_split_indices + 1):
@@ -32,14 +46,14 @@ if __name__ == "__main__":
         "--dataset",
         choices=[
             "ks_rom",
-            "kolmogorov_32_big",
+            "kolmogorov",
         ],
     )
     parser.add_argument("--dataset_saving_path", default="../data/")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    saving_path = args.dataset_saving_path + args.dataset
+    saving_path = args.dataset_saving_path + "/" + args.dataset
     os.makedirs(saving_path, exist_ok=True)
     if args.dataset == "ks_rom":
         if any(file.endswith("train_data.npy") for file in os.listdir(saving_path)):
@@ -110,25 +124,12 @@ if __name__ == "__main__":
             ) as file:
                 json.dump([dic_data], file)
 
-    if args.dataset == "kolmogorov_32_big":
-        """ Code to generate data from jax-cfd collocated demo ipynb
-        Function run_collocated is defined in the jax-cfd collocated demo ipynb
+    if args.dataset == "kolmogorov":
+        setup_jax_cfd()
+        try : 
+            from data_kol_generator import generate_kol_data
+        except:
+            print("Error importing the function generate_kol_data from generate_kol_flow.py")
+            sys.exit(1)
 
-        for i in tqdm(range(1024 + 100 )): 
-            ds = run_collocated(size=32, seed=i, inner_steps=1, outer_steps=100)
-            l.append(np.array(vorticity(ds)[:]))
-
-        np.save("kolmogorov_32_ys_big.npy", np.stack(l))
-        np.save("kolmogorov_32_ts_big.npy", np.array(ds.time))
-        """
-        
-        if any(
-            file.startswith("train_indices.npy") for file in os.listdir(saving_path)
-        ):
-            pass
-        else:
-            data = np.load(saving_path + "/kolmogorov_32_big_ys.npy")
-            ts = np.load(saving_path + "/kolmogorov_32_big_ts.npy")
-            np.save(saving_path + "/data.npy", data)
-            np.save(saving_path + "/ts.npy", ts)
-            check_split_indices(data, saving_path, 1)
+        generate_kol_data(saving_path, size=32)
