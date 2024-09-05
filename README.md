@@ -1,7 +1,7 @@
 # DDEROM
 Reduced Order Modelling with Neural DDE
 
-# Installing 
+## Installing 
 
 ```bash
 git clone ...

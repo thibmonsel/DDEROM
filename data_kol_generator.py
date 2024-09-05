@@ -60,8 +60,6 @@ def vorticity(ds):
 
 def generate_kol_data(data_path, size=32):
     data_list = []
-    print("We recommend providing a meaningful name for the data_path i.e `kol_32/` that would refer to a Kolmogorov flow with a grid size of 32")
-
     data_path_ = data_path + f"grid_{size}"
     if not os.path.exists(data_path_):
         os.makedirs(data_path_)
