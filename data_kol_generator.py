@@ -60,7 +60,7 @@ def vorticity(ds):
 
 def generate_kol_data(data_path, size=32):
     data_list = []
-    data_path_ = data_path + f"grid_{size}"
+    data_path_ = data_path + f"/grid_{size}"
     if not os.path.exists(data_path_):
         os.makedirs(data_path_)
     else :
