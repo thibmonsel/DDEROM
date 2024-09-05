@@ -9,7 +9,7 @@ import torch
 import torch.nn as nn
 
 from torchdde import Euler, odesolve_adjoint
-from trainer.base_trainer import BaseTrainer
+from dde_closure_modelling.trainer.base_trainer import BaseTrainer
 
 
 class DMDODETrainer(BaseTrainer):

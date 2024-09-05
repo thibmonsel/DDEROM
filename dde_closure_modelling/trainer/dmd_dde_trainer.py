@@ -10,7 +10,7 @@ import torch
 import torch.nn as nn
 
 from torchdde import DDESolver, Euler, TorchLinearInterpolator, ddesolve_adjoint
-from trainer.base_trainer import BaseTrainer
+from dde_closure_modelling.trainer.base_trainer import BaseTrainer
 
 
 class DMDDDETrainer(BaseTrainer):

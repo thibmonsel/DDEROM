@@ -7,7 +7,7 @@ from .parametric_ks import ParametricKS as ParametricKS
 from .pod_basis import PODBasis as PODBasis
 from .garlerkin_rom import QuadraticGalerkinROM as QuadraticGalerkinROM
 
-from models.models import (
+from .models import (
     DDEROM as DDEROM,
     ODEROM as ODEROM,
     NODE as NODE,
@@ -16,4 +16,4 @@ from models.models import (
     DDE_DMDROM_NS as DDE_DMDROM_NS,
     ODE_DMDROM_NS as ODE_DMDROM_NS,
 )
-from models.models import to_tensor as to_tensor
+from .models import to_tensor as to_tensor

@@ -1,0 +1,47 @@
+[project]
+name = "dderom"
+version = "0.0.1"
+description = "Code for DDE-ROM submittion"
+readme = "README.md"
+requires-python ="~=3.9"
+authors = [
+  {name = "thibault monsel", email = "thibaultmonsel@gmail.com"},
+]
+keywords = ["torch", "dynamical-systems", "differential-equations", "deep-learning", "neural-differential-equations"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+urls = {repository = "https://github.com/thibmonsel/torchdde" }
+dependencies = ["torch>=2.1", "matplotlib", "numpy", "scipy", "jaxtyping>=0.2.24", "typing_extensions>=4.5.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+include = ["dde_closure_modelling/*"]
+
+
+[tool.ruff]
+extend-include = ["*.ipynb"]
+fixable = ["I001", "F401"]
+ignore = ["E402", "E721", "E731", "E741", "F722"]
+ignore-init-module-imports = true
+select = ["E", "F", "I001"]
+src = []
+
+[tool.ruff.isort]
+combine-as-imports = true
+extra-standard-library = ["typing_extensions"]
+lines-after-imports = 2
+order-by-type = false
