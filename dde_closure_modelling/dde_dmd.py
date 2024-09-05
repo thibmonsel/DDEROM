@@ -8,12 +8,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, Dataset
-from models import DDE_DMDROM, ODE_DMDROM
-from parametric_ks import to_tensor
+from torch.utils.data import DataLoader
+from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM, to_tensor
 from torchdde import RK4
-from trainer.dmd_dde_trainer import DMDDDETrainer
-from trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
 from pydmd import DMD
 import pickle
 

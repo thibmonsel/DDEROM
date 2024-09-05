@@ -8,17 +8,23 @@ import subprocess
 import os
 import sys
 
+
 def setup_jax_cfd():
     try:
-        subprocess.run(["git", "clone", "https://github.com/google/jax-cfd.git"], check=True)
+        subprocess.run(
+            ["git", "clone", "https://github.com/google/jax-cfd.git"], check=True
+        )
         os.chdir("jax-cfd")
         subprocess.run([sys.executable, "-m", "pip", "install", "jaxlib"], check=True)
-        subprocess.run([sys.executable, "-m", "pip", "install", "-e", ".[complete]"], check=True)
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-e", ".[complete]"], check=True
+        )
         os.chdir("..")
     except subprocess.CalledProcessError as e:
         print(f"An error occurred during the setup: {e}")
     except OSError as e:
         print(f"An OS error occurred: {e}")
+
 
 def check_split_indices(ys, saving_path, nb_split_indices):
     for i in range(1, nb_split_indices + 1):
@@ -126,10 +132,14 @@ if __name__ == "__main__":
 
     if args.dataset == "kolmogorov":
         setup_jax_cfd()
-        try : 
-            from data_kol_generator import generate_kol_data
+        try:
+            from dde_closure_modelling.data_generation.data_kol_generator import (
+                generate_kol_data,
+            )
         except:
-            print("Error importing the function generate_kol_data from generate_kol_flow.py")
+            print(
+                "Error importing the function generate_kol_data from generate_kol_flow.py"
+            )
             sys.exit(1)
 
         generate_kol_data(saving_path, size=32)

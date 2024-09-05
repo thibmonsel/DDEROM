@@ -1,17 +1,12 @@
 import numpy as np
-import torch
 from scipy.integrate import solve_ivp
 from tqdm import tqdm
 
-from fd_operators import fd_advection, fd_laplacian, fd_laplacian_squared
-
-
-def to_tensor(array):
-    tens = torch.tensor(array)
-    if torch.is_complex(tens):
-        return tens.to(torch.cfloat)
-    else:
-        return tens.to(torch.get_default_dtype())
+from dde_closure_modelling.models.fd_operators import (
+    fd_advection,
+    fd_laplacian,
+    fd_laplacian_squared,
+)
 
 
 class ParametricKS:

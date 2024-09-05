@@ -10,8 +10,8 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 
-from garlerkin_rom import QuadraticGalerkinROM
-from models import DDEROM, ODEROM
+from dde_closure_modelling.models.garlerkin_rom import QuadraticGalerkinROM
+from dde_closure_modelling.models.models import DDEROM, ODEROM
 from parametric_ks import ParametricKS, to_tensor
 from pod_basis import PODBasis
 from torchdde import RK4

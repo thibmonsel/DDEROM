@@ -10,7 +10,7 @@ import torch
 import torch.nn as nn
 from matplotlib import colors
 
-from torchdde import DDESolver, Euler, TorchLinearInterpolator, odesolve_adjoint
+from torchdde import Euler, odesolve_adjoint
 from trainer.base_trainer import BaseTrainer
 
 

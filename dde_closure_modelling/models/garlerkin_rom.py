@@ -1,15 +1,6 @@
-import os
-import pickle
-
-import matplotlib.pyplot as plt
 import numpy as np
 from jaxtyping import Float
-from scipy.integrate import solve_ivp
-from tqdm import tqdm
-
-from parametric_ks import to_tensor
 from pod_basis import PODBasis
-from torchdde import RK2, RK4
 
 
 class QuadraticGalerkinROM:

@@ -11,7 +11,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from pydmd import DMD
 from torchdde import RK4
-from models import DDE_DMDROM_NS
+from dde_closure_modelling.models.models import DDE_DMDROM_NS
 from trainer.dmd_dde_trainer import DMDDDETrainer
 from parametric_ks import to_tensor
 from functorch.experimental import replace_all_batch_norm_modules_

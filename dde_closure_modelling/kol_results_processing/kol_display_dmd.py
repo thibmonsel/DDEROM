@@ -1,0 +1,256 @@
+import os
+import sys
+import pickle
+
+# dirty way of doing it should do __init__ instead
+sys.path.insert(1, os.getcwd() + "/../")
+
+import numpy as np
+import torch
+from parametric_ks import to_tensor
+from pydmd import DMD
+from torchdde import RK4
+from trainer.dmd_dde_trainer import DMDDDETrainer
+from trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
+import random
+import matplotlib.pyplot as plt
+import matplotlib
+import seaborn as sns
+import torch.nn as nn
+from functorch.experimental import replace_all_batch_norm_modules_
+
+
+device = "cpu"
+np.random.seed(np.random.randint(0, 1000))
+#### LOADING DATA #####
+
+dir_to_add = "../"
+data_path = dir_to_add + "titanic/meta_data/"
+directory = ["kol_32_2_1_delays"]
+
+dataset = "kolmogorov_32_2"
+data = np.load(dir_to_add + "../data/" + dataset + "/data.npy")
+ts_train = np.load(dir_to_add + "../data/" + dataset + "/ts.npy")
+
+ts_test = ts_train
+train_idx, val_idx, test_idx = (
+    torch.load(dir_to_add + "../data/" + dataset + "/train_indices_1.pt"),
+    torch.load(dir_to_add + "../data/" + dataset + "/val_indices_1.pt"),
+    torch.load(dir_to_add + "../data/" + dataset + "/test_indices_1.pt"),
+)
+
+train_data, val_data, test_data = data[train_idx], data[val_idx], data[test_idx]
+print(train_data.shape, val_data.shape, test_data.shape, ts_train.shape)
+
+dt = ts_train[1] - ts_train[0]
+X = train_data[:, :-1].reshape(-1, test_data.shape[-1] ** 2).T
+Y = train_data[:, 1:].reshape(-1, test_data.shape[-1] ** 2).T
+dmd = DMD(svd_rank=64).fit(X, Y)
+A = torch.linalg.multi_dot(
+    [
+        to_tensor(dmd.modes),
+        to_tensor(torch.diag(torch.log(to_tensor(dmd.eigs))) / dt),
+        torch.linalg.pinv(to_tensor(dmd.modes)),
+    ]
+)
+A = A.real.to(device)
+mem_channel_size, hidden_channels = 6, 32
+n_warmup = 10
+
+test_data = to_tensor(test_data).to(device)
+ts_test = to_tensor(ts_test).to(device)
+
+list_delays = torch.ones((1,))
+dderom = DDE_DMDROM_NS(
+    delays=list_delays,
+    A=A,
+    hidden_channels=hidden_channels,
+    activation=nn.SiLU,
+)
+replace_all_batch_norm_modules_(dderom)
+
+idx = np.random.randint(0, len(directory))
+dderom_path = [
+    os.path.join(data_path + directory[idx] + "/ns_dderom_dmd/", o)
+    for o in os.listdir(data_path + directory[idx] + "/ns_dderom_dmd/")
+    if os.path.isdir(os.path.join(data_path + directory[idx] + "/ns_dderom_dmd/", o))
+]
+random.shuffle(dderom_path)
+
+dderom.load_state_dict(
+    torch.load(
+        dderom_path[0] + "/dde/saved_data/last_model.pt",
+        map_location=torch.device("cpu"),
+    )
+)
+### loading ODE DMD ROM ###
+ode_dmd_rom = ODE_DMDROM_NS(
+    A=A,
+    hidden_channels=hidden_channels,
+    activation=nn.SiLU,
+)
+replace_all_batch_norm_modules_(ode_dmd_rom)
+
+ode_dmd_rom = ode_dmd_rom.to(device)
+
+directory = ["kol_32_2_2_delays" + "_ode"]
+ode_dmd_rom_path = [
+    os.path.join(data_path + directory[idx] + "/ns_dderom_dmd/", o)
+    for o in os.listdir(data_path + directory[idx] + "/ns_dderom_dmd/")
+    if os.path.isdir(os.path.join(data_path + directory[idx] + "/ns_dderom_dmd/", o))
+]
+random.shuffle(ode_dmd_rom_path)
+
+ode_dmd_rom.load_state_dict(
+    torch.load(
+        ode_dmd_rom_path[0] + "/ode/saved_data/last_model.pt",
+        map_location=torch.device("cpu"),
+    )
+)
+
+bool_ar = ts_test > max(dderom.delays) + (ts_test[1] - ts_test[0])
+delay_idx = bool_ar.nonzero()[0] + 1
+
+nb_frames = 4
+ts_idx = ts_test.shape[0] // (nb_frames + 1)
+
+for j in range(8):
+    rdn_idx = np.random.randint(0, test_data.shape[0])
+
+    prediction = []
+    X0 = test_data[rdn_idx, delay_idx - 1].flatten()
+    prediction.append(test_data[rdn_idx, delay_idx - 1])
+    for t in ts_train[delay_idx:]:
+        new_X0 = dmd.predict(X0)
+        prediction.append(new_X0.reshape(test_data[rdn_idx, delay_idx].shape))
+        X0 = new_X0
+    dmd_pred = np.stack(prediction, axis=0).real.squeeze(1)
+
+    trainer = DMDDDETrainer(
+        dderom,
+        lr_init=1,
+        lr_final=1 / 100,
+        saving_path=".",
+        solver=RK4(),
+        create_dir=False,
+    )
+
+    dderom.eval()
+
+    ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
+        ts_test, test_data, ts_test.shape[0], False
+    )
+
+    ode_trainer = DMDODETrainer(
+        ode_dmd_rom,
+        lr_init=1,
+        lr_final=1 / 100,
+        saving_path=".",
+        solver=RK4(),
+        create_dir=False,
+    )
+
+    ode_dmd_rom.eval()
+
+    ts_aux, oderom_pred, oderom_gt = ode_trainer.evaluate(
+        ts_test[delay_idx - 1 :], test_data[:, delay_idx - 1 :], ts_test.shape[0], False
+    )
+
+    diff = torch.abs(dderom_pred[rdn_idx] - dderom_gt[rdn_idx]).detach().numpy()
+    diff2 = torch.abs(oderom_pred[rdn_idx] - oderom_gt[rdn_idx]).detach().numpy()
+
+    mini, maxi = min(np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
+    my_cmap = sns.color_palette("icefire", as_cmap=True)
+
+    font = {"size": 35}
+    plt.rc("font", **font)
+    cols = [f"t={ts_train[(i+1) * ts_idx]:.3e}s" for i in range(nb_frames)] + [
+        f"{ts_train[-1]:.3e}s"
+    ]
+    rows = ["Grounth Truth", "ROM", "DDE-ROM", "ODE-ROM"]
+
+    fig, axes = plt.subplots(nrows=4, ncols=nb_frames, figsize=(35, 35))
+
+    for k in range(len(axes)):
+        for ax, col in zip(axes[k], cols):
+            ax.set_title(col, fontsize=1.5 * 32)
+
+    for ax, row in zip(axes[:, 0], rows):
+        ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
+
+    for i in range(nb_frames):
+        idx = (i + 1) * ts_idx
+
+        img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], cmap=my_cmap)
+        plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
+
+        img2 = axes[1, i].imshow(dmd_pred[idx], cmap=my_cmap)
+        plt.colorbar(img2, ax=axes[1, i], orientation="horizontal")
+
+        img3 = axes[2, i].imshow(
+            dderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
+        )
+        plt.colorbar(img3, ax=axes[2, i], orientation="horizontal")
+
+        img4 = axes[3, i].imshow(
+            oderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
+        )
+        plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
+
+    plt.tight_layout()
+    plt.savefig(dir_to_add + f"images/kol_32_2_dmd_predictions_{j}.png")
+    plt.close()
+
+    rows = ["Grounth Truth", "Diff GT & ROM", "Diff GT & DDE-ROM", "Diff GT & ODE-ROM"]
+    fig, axes = plt.subplots(nrows=4, ncols=nb_frames, figsize=(35, 35))
+
+    for k in range(len(axes)):
+        for ax, col in zip(axes[k], cols):
+            ax.set_title(col, fontsize=1.5 * 32)
+
+    for ax, row in zip(axes[:, 0], rows):
+        ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
+
+    for i in range(nb_frames):
+        idx = (i + 1) * ts_idx
+
+        img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], cmap=my_cmap)
+        plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
+
+        img2 = axes[1, i].imshow(
+            (torch.tensor(dmd_pred[idx]) - dderom_pred[rdn_idx, idx])
+            .abs()
+            .detach()
+            .numpy(),
+            cmap=my_cmap,
+            vmin=mini,
+            vmax=maxi,
+        )
+        plt.colorbar(img2, ax=axes[1, i], orientation="horizontal")
+
+        img3 = axes[2, i].imshow(
+            (dderom_gt[rdn_idx, idx] - dderom_pred[rdn_idx, idx])
+            .abs()
+            .detach()
+            .numpy(),
+            cmap=my_cmap,
+            vmin=mini,
+            vmax=maxi,
+        )
+        plt.colorbar(img3, ax=axes[2, i], orientation="horizontal")
+
+        img4 = axes[3, i].imshow(
+            (oderom_gt[rdn_idx, idx] - oderom_pred[rdn_idx, idx])
+            .abs()
+            .detach()
+            .numpy(),
+            cmap=my_cmap,
+            vmin=mini,
+            vmax=maxi,
+        )
+        plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
+
+    plt.tight_layout()
+    plt.savefig(dir_to_add + f"images/kol_32_2_dmd_diff_predictions_{j}.png")
+    plt.close()
