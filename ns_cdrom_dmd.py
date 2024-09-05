@@ -27,9 +27,8 @@ if __name__ == "__main__":
     parser.add_argument("--data_saving_path", default="../data/", required=False)
     parser.add_argument(
         "--dataset",
-        default="kolmogorov_32",
-        required=False,
-        choices=["ns_V1e-3_N5000_T50", "kolmogorov_64", "kolmogorov_32"],
+        required=True,
+        choices=["kolmogorov/grid_32"],
     )
     args = parser.parse_args()
     np.random.seed(args.seed)

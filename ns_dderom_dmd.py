@@ -30,7 +30,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--dataset",
         required=True,
-        choices=["kolmogorov_64", "kolmogorov_32"],
+        choices=["kolmogorov/grid_32"],
     )
     args = parser.parse_args()
     np.random.seed(args.seed)
