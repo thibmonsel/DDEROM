@@ -43,9 +43,9 @@ if __name__ == "__main__":
     data = np.load(args.data_saving_path + args.dataset + "/data.npy")
     ts_train = np.load(args.data_saving_path + args.dataset + "/ts.npy")
     train_idx, val_idx, test_idx = (
-        torch.load("../data/" + str(args.dataset) + "/train_indices_1.pt"),
-        torch.load("../data/" + str(args.dataset) + "/val_indices_1.pt"),
-        torch.load("../data/" + str(args.dataset) + "/test_indices_1.pt"),
+        torch.load(args.data_saving_path + args.dataset + "/train_indices_1.pt"),
+        torch.load(args.data_saving_path + args.dataset + "/val_indices_1.pt"),
+        torch.load(args.data_saving_path + args.dataset + "/test_indices_1.pt"),
     )
 
     train_data, val_data, test_data = data[train_idx], data[val_idx], data[test_idx]
