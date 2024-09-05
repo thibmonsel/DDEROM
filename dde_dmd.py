@@ -58,7 +58,7 @@ if __name__ == "__main__":
     # Computing train DMD
     X = train_data[:, :-1].reshape(-1, 128).T
     Y = train_data[:, 1:].reshape(-1, 128).T
-    dmd = DMD(svd_rank=40, forward_backward=True).fit(X, Y)
+    dmd = DMD(svd_rank=40).fit(X, Y)
 
     print("finished generating data...")
     ts_train = to_tensor(ts_train).to(device)

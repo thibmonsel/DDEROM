@@ -164,6 +164,7 @@ class ODE_DMDROM(nn.Module):
             activation_layer=activation,
         )
         self.dt = dt
+        self.dmd = dmd
         aux = torch.linalg.multi_dot(
             [
                 to_tensor(self.dmd.modes).to(self.dt.device),
@@ -174,8 +175,7 @@ class ODE_DMDROM(nn.Module):
                 torch.linalg.pinv(to_tensor(self.dmd.modes).to(self.dt.device)),
             ]
         ).real
-        self.A = aux.to(self.delays.device, self.delays.dtype)
-        # self.register_buffer('A', self.A)
+        self.A = aux.to(self.dt.device, self.dt.dtype)
 
     def forward(self, t, z, args):
         return self.batch_eval(z) + self.residual(z)
