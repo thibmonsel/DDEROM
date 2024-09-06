@@ -50,10 +50,11 @@ if __name__ == "__main__":
     loss_fn = torch.nn.MSELoss()
 
     train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
-    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[:, :300]
     ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
-    ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")
+    ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")[:300]
 
+    test_data = to_tensor(test_data).to(device)
     ts_train = to_tensor(ts_train).to(device)
     ts_test = to_tensor(ts_test).to(device)
 
@@ -67,8 +68,8 @@ if __name__ == "__main__":
     random.shuffle(saved_dderom_path)
     random.shuffle(saved_oderom_path)
 
-    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
-    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dde_rom")
+    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dmd_rom")
+    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dmd_rom")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 
@@ -87,7 +88,7 @@ if __name__ == "__main__":
         activation=activation,
     )
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dde_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(saved_dderom_path[0] + "/dmd_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -105,7 +106,7 @@ if __name__ == "__main__":
     )
 
     ode_dmd_rom.load_state_dict(
-        torch.load(saved_oderom_path[0] + "/dde_rom/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
+        torch.load(saved_oderom_path[0] + "/dmd_rom/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )

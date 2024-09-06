@@ -34,15 +34,15 @@ mkdir -p $OUTPUT_PATH
 
 
 # # Plot visualization of CD-ROM and DDE-ROM
-python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd.py" \
-    --saved_dderom_path="${SAVED_DDEROM_PATH}" \
-    --saved_cdrom_path="${SAVED_CDROM_PATH}" \
-    --data_saving_path="${DATASET_SAVE_DIR}" \
-    --dataset="${DATASET}" \
-    --delays="${DELAYS}" \
-    --output_path="${OUTPUT_PATH}" 
+# python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd.py" \
+#     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
+#     --saved_cdrom_path="${SAVED_CDROM_PATH}" \
+#     --data_saving_path="${DATASET_SAVE_DIR}" \
+#     --dataset="${DATASET}" \
+#     --delays="${DELAYS}" \
+#     --output_path="${OUTPUT_PATH}" 
 
-echo "Finished plotting CD-ROM and DDE-ROM"
+# echo "Finished plotting CD-ROM and DDE-ROM"
 
 # # Plot visualization of ODE-ROM and DDE-ROM
 python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd_2.py" \
