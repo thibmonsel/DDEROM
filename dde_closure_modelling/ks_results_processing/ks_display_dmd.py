@@ -58,8 +58,8 @@ if __name__ == "__main__":
     device = "cpu"
     loss_fn = torch.nn.MSELoss()
 
-    train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")[:, :300]
-    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")
+    train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[:, :300]
     ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")[:300]
 
