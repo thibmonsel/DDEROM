@@ -12,7 +12,7 @@ from pydmd import DMD
 from dde_closure_modelling.models import to_tensor
 import torch.nn as nn
 from torchdde import RK4
-from trainer.dmd_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
 from dde_closure_modelling.models.models import DDE_DMDROM
 import warnings
 import argparse
@@ -31,25 +31,26 @@ if __name__ == "__main__":
         "--saved_cdrom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved models to process",
+        help="A list of paths of the CD ROM saved models to process",
     )
     parser.add_argument(
         "--saved_dderom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved models to process",
+        help="A list of paths of the DDE ROM saved models to process",
     )
     parser.add_argument(
         "--saved_oderom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved models to process",
+        help="A list of paths of the ODE ROM saved models to process",
     )
     parser.add_argument(
         "--dataset",
         required=True,
         choices=["ks_rom"],
     )
+    parser.add_argument("--output_path", help="output path to save the images")
     parser.add_argument("--delays", type=int, required=True)
     args = parser.parse_args()
 

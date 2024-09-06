@@ -48,6 +48,7 @@ if __name__ == "__main__":
         required=True,
         choices=["ks_rom"],
     )
+    parser.add_argument("--output_path", help="output path to save the images")
     parser.add_argument("--delays", type=int, required=True)
     args = parser.parse_args()
 

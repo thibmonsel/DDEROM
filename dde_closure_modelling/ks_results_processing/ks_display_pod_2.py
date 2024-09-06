@@ -32,13 +32,13 @@ if __name__ == "__main__":
         "--saved_oderom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved ODE ROM models to process",
+        help="A list of paths of the ODE ROM saved models to process",
     )
     parser.add_argument(
         "--saved_dderom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved DDE ROM models to process",
+        help="A list of paths of the DDE ROM saved models to process",
     )
     parser.add_argument(
         "--dataset",

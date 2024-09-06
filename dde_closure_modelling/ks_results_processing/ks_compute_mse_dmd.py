@@ -27,19 +27,19 @@ if __name__ == "__main__":
         "--saved_cdrom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved models to process",
+        help="A list of paths of the CD ROM saved models to process",
     )
     parser.add_argument(
         "--saved_dderom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved models to process",
+        help="A list of paths of the DDE ROM saved models to process",
     )
     parser.add_argument(
         "--saved_oderom_path",
         nargs="+",
         type=str,
-        help="A list of paths of the saved models to process",
+        help="A list of paths of the ODE ROM saved models to process",
     )
     parser.add_argument(
         "--dataset",
