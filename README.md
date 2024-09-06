@@ -18,25 +18,28 @@ git submodule update
 
 *Generating the datasets will take a couple dozen minutes !*
 
-- To generate the KS system dataset :
+- You may launch the bash script : 
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_generate_data.sh
+```
+
+
+- Alternatively, you can generate the KS system dataset :
 
 ```bash 
+cd dde_closure_modelling/bash_scripts
 python data_generator.py --dataset_saving_path=DATASET_SAVE_DIR --dataset=ks_rom
 ```
 
 where `DATASET_SAVE_DIR` needs to be specified.
 
-- To generate the Kolmogorov flow data :
+- and the Kolmogorov flow data :
 
 ```bash
+cd dde_closure_modelling/bash_scripts
 python data_generator.py --dataset_saving_path=DATASET_SAVE_DIR --dataset=kolmogorov
 ```
 
 where `DATASET_SAVE_DIR` needs to be specified.
-
-- Alternatively you may launch the bash script : 
-
-```bash
-bash launch_generate_data.sh
-```
 
