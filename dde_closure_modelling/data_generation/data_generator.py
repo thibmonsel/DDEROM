@@ -4,25 +4,7 @@ import os
 import numpy as np
 import torch
 from dde_closure_modelling.models.parametric_ks import ParametricKS
-import subprocess
 import sys
-
-
-def setup_jax_cfd():
-    try:
-        subprocess.run(
-            ["git", "clone", "https://github.com/google/jax-cfd.git"], check=True
-        )
-        os.chdir("jax-cfd")
-        subprocess.run([sys.executable, "-m", "pip", "install", "jaxlib"], check=True)
-        subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-e", ".[complete]"], check=True
-        )
-        os.chdir("..")
-    except subprocess.CalledProcessError as e:
-        print(f"An error occurred during the setup: {e}")
-    except OSError as e:
-        print(f"An OS error occurred: {e}")
 
 
 def check_split_indices(ys, saving_path, nb_split_indices):
@@ -130,7 +112,6 @@ if __name__ == "__main__":
                 json.dump([dic_data], file)
 
     if args.dataset == "kolmogorov":
-        setup_jax_cfd()
         try:
             from dde_closure_modelling.data_generation.data_kol_generator import (
                 generate_kol_data,

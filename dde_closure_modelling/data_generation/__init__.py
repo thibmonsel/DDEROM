@@ -1,6 +1,5 @@
 from .data_generator import (
     check_split_indices as check_split_indices,
-    setup_jax_cfd as setup_jax_cfd,
 )
 from .data_kol_generator import (
     run_collocated as run_collocated,
