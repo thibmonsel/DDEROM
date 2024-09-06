@@ -1,210 +1,221 @@
 import os
-import sys
-
-# dirty way of doing it should do __init__ instead
-sys.path.insert(1, os.getcwd() + "/../")
-
 import random
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
 from pydmd import DMD
-from dde_closure_modelling.models import to_tensor
 import torch.nn as nn
 from torchdde import RK4
-from trainer.dmd_dde_trainer import DMDDDETrainer
-from trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.models import to_tensor
+
+from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM
+import warnings
+import argparse
+import matplotlib
 
-font = {"size": 35}
-plt.rc("font", **font)
-np.random.seed(np.random.randint(0, 1000))
-#### LOADING DATA #####
+if __name__ == "__main__":
+    matplotlib.use("Agg")
+    warnings.filterwarnings("ignore")
 
-device = "cpu"
-dir_to_add = "../"
-test_data = np.load(dir_to_add + "../data/ks_rom/test_data.npy")[:, :300]
-ts_test = np.load(dir_to_add + "../data/ks_rom/ts_test.npy")[:300]
+    font = {"size": 35}
+    plt.rc("font", **font)
 
-test_data = to_tensor(test_data).to(device)
-ts_test = to_tensor(ts_test).to(device)
-dt = ts_test[1] - ts_test[0]
-dt = dt.to(device)
-
-train_data = np.load(dir_to_add + "../data/ks_rom/train_data.npy")
-X = train_data[:, :-1].reshape(-1, 128).T
-Y = train_data[:, 1:].reshape(-1, 128).T
-dmd = DMD(svd_rank=40).fit(X, Y)
-print("finished generating data...")
-print("finished generating data...")
-
-data_path = dir_to_add + "titanic/meta_data/"
-directory = ["dmd_rom_lr_001_patience_30_init_20"]
-
-random.shuffle(directory)
-sub_sub_fol = os.listdir(data_path + directory[0] + "/dmd_rom")
-random.shuffle(sub_sub_fol)
-
-idx = np.random.randint(0, len(directory))
-list_delays = torch.ones((1,))
-width, depth, activation = 86, 4, nn.SiLU
-
-dderom_path = [
-    os.path.join(data_path + directory[idx] + "/dmd_rom/", o)
-    for o in os.listdir(data_path + directory[idx] + "/dmd_rom/")
-    if os.path.isdir(os.path.join(data_path + directory[idx] + "/dmd_rom/", o))
-]
-random.shuffle(dderom_path)
-
-dderom = DDE_DMDROM(
-    delays=list_delays,
-    dmd=dmd,
-    in_size=test_data.shape[-1],
-    out_size=test_data.shape[-1],
-    width_size=width,
-    depth=depth,
-    dt=dt,
-    activation=activation,
-)
-dderom = dderom.to(device)
-
-
-dderom.load_state_dict(
-    torch.load(
-        dderom_path[0] + "/dde/saved_data/last_model.pt",
-        map_location=torch.device("cpu"),
+    parser = argparse.ArgumentParser(description="Running node experiments")
+    parser.add_argument("--data_saving_path", required=True)
+    parser.add_argument(
+        "--saved_odderom_path",
+        nargs="+",
+        type=str,
+        help="A list of paths of the saved models to process",
     )
-)
-
-### loading ODE DMD ROM ###
-directory = ["dmd_rom_lr_001_patience_30_init_20_ode"]
-ode_dmd_rom_path = [
-    os.path.join(data_path + directory[idx] + "/dmd_rom/", o)
-    for o in os.listdir(data_path + directory[idx] + "/dmd_rom/")
-    if os.path.isdir(os.path.join(data_path + directory[idx] + "/dmd_rom/", o))
-]
-random.shuffle(ode_dmd_rom_path)
-
-
-ode_dmd_rom = ODE_DMDROM(
-    dmd=dmd,
-    in_size=test_data.shape[-1],
-    out_size=test_data.shape[-1],
-    width_size=width,
-    depth=depth,
-    dt=dt,
-    activation=activation,
-)
-ode_dmd_rom = ode_dmd_rom.to(device)
-
-ode_dmd_rom.load_state_dict(
-    torch.load(
-        ode_dmd_rom_path[0] + "/ode/saved_data/last_model.pt",
-        map_location=torch.device("cpu"),
+    parser.add_argument(
+        "--saved_dderom_path",
+        nargs="+",
+        type=str,
+        help="A list of paths of the saved models to process",
     )
-)
+    parser.add_argument(
+        "--saved_oderom_path",
+        nargs="+",
+        type=str,
+        help="A list of paths of the saved models to process",
+    )
+    parser.add_argument(
+        "--dataset",
+        required=True,
+        choices=["ks_rom"],
+    )
+    parser.add_argument("--delays", type=int, required=True)
+    args = parser.parse_args()
 
-for i in range(8):
-    rdn_idx = np.random.randint(0, test_data.shape[0])
-    l = []
-    X0 = test_data[rdn_idx, 0].cpu().detach().numpy()
-    for t in ts_test:
-        new_X0 = dmd.predict(X0)
-        l.append(new_X0)
-        X0 = new_X0
-    l = np.stack(l, axis=1)
-    dmd_pred = l.real.T
+    device = "cpu"
+    loss_fn = torch.nn.MSELoss()
 
-    trainer = DMDDDETrainer(
-        dderom,
-        lr_init=1,
-        lr_final=1 / 100,
-        saving_path=".",
-        solver=RK4(),
-        create_dir=False,
+    train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")
+    ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
+    ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")
+
+    ts_train = to_tensor(ts_train).to(device)
+    ts_test = to_tensor(ts_test).to(device)
+
+    dt = ts_train[1] - ts_train[0]
+    X = train_data[:, :-1].reshape(-1, 128).T
+    Y = train_data[:, 1:].reshape(-1, 128).T
+    dmd = DMD(svd_rank=40).fit(X, Y)
+    
+    saved_oderom_path = args.saved_oderom_path
+    saved_dderom_path = args.saved_dderom_path
+    random.shuffle(saved_dderom_path)
+    random.shuffle(saved_oderom_path)
+
+    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
+    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/cdrom")
+    random.shuffle(sub_fold_dderom)
+    random.shuffle(sub_fold_oderom)
+
+    idx = np.random.randint(0, len(sub_fold_dderom))
+    list_delays = torch.ones((args.delays,))
+    width, depth, activation = 86, 4, nn.SiLU
+
+    dderom = DDE_DMDROM(
+        delays=list_delays,
+        dmd=dmd,
+        in_size=test_data.shape[-1],
+        out_size=test_data.shape[-1],
+        width_size=width,
+        depth=depth,
+        dt=dt,
+        activation=activation,
+    )
+    dderom.load_state_dict(
+        torch.load(saved_dderom_path[0] + "/dde_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+            map_location=torch.device("cpu"),
+        )
+    )
+    dderom = dderom.to(device)
+
+    ### loading ODE DMD ROM ###
+    ode_dmd_rom = ODE_DMDROM(
+        dmd=dmd,
+        in_size=test_data.shape[-1],
+        out_size=test_data.shape[-1],
+        width_size=width,
+        depth=depth,
+        dt=dt,
+        activation=activation,
     )
 
-    dderom.eval()
+    ode_dmd_rom.load_state_dict(
+        torch.load(saved_oderom_path[0] + "/dde_rom/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
+            map_location=torch.device("cpu"),
+        )
+    )
+    ode_dmd_rom = ode_dmd_rom.to(device)
 
-    ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
-        ts_test, test_data, ts_test.shape[0], False
-    )
+    for i in range(8):
+        rdn_idx = np.random.randint(0, test_data.shape[0])
+        prediction = []
+        X0 = test_data[rdn_idx, 0].cpu().detach().numpy()
+        for t in ts_test:
+            new_X0 = dmd.predict(X0)
+            prediction.append(new_X0)
+            X0 = new_X0
+        prediction = np.stack(prediction, axis=1)
+        dmd_pred = prediction.real.T
 
-    ode_trainer = DMDODETrainer(
-        ode_dmd_rom,
-        lr_init=1,
-        lr_final=1 / 100,
-        saving_path=".",
-        solver=RK4(),
-        create_dir=False,
-    )
+        trainer = DMDDDETrainer(
+            dderom,
+            lr_init=1,
+            lr_final=1 / 100,
+            saving_path=".",
+            solver=RK4(),
+            create_dir=False,
+        )
 
-    ode_dmd_rom.eval()
+        dderom.eval()
 
-    ts_aux, oderom_pred, oderom_gt = ode_trainer.evaluate(
-        ts_test, test_data, ts_test.shape[0], False
-    )
+        ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
+            ts_test, test_data, ts_test.shape[0], False
+        )
 
-    diff = torch.abs(dderom_pred[rdn_idx] - dderom_gt[rdn_idx]).detach().numpy()
-    diff2 = torch.abs(oderom_pred[rdn_idx] - oderom_gt[rdn_idx]).detach().numpy()
+        ode_trainer = DMDODETrainer(
+            ode_dmd_rom,
+            lr_init=1,
+            lr_final=1 / 100,
+            saving_path=".",
+            solver=RK4(),
+            create_dir=False,
+        )
 
-    maxi, mini = min(np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
-    colormap = plt.set_cmap("Spectral")
-    plt.figure(figsize=(45, 35))
-    plt.suptitle("DMD predictions")
-    plt.subplot(2, 5, 1)
-    plt.title("Ground Truth")
-    plt.imshow(dderom_gt[rdn_idx], extent=[0, 22, ts_aux[-1], ts_aux[0]])
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 2)
-    plt.title("DDE-ROM")
-    plt.imshow(
-        dderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_aux[-1], ts_aux[0]]
-    )
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 3)
-    plt.title("ROM")
-    plt.imshow(dmd_pred, extent=[0, 22, ts_aux[-1], ts_aux[0]])
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 4)
-    plt.title("Diff ROM & Truth")
-    plt.imshow(
-        np.abs(dderom_gt[rdn_idx] - dmd_pred[: dderom_gt.shape[1]]),
-        extent=[0, 22, ts_aux[-1], ts_aux[0]],
-    )
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 5)
-    plt.title("Diff DDE-ROM & Truth")
-    plt.imshow(diff, vmin=mini, vmax=maxi, extent=[0, 22, ts_aux[-1], ts_aux[0]])
-    plt.colorbar(
-        location="bottom",
-    )
+        ode_dmd_rom.eval()
 
-    plt.subplot(2, 5, 6)
-    plt.title("Ground Truth")
-    plt.imshow(oderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 7)
-    plt.title("ODE-ROM")
-    plt.imshow(
-        oderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_test[-1], ts_test[0]]
-    )
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 8)
-    plt.title("ROM")
-    plt.imshow(dmd_pred, extent=[0, 22, ts_test[-1], ts_test[0]])
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 9)
-    plt.title("Diff ROM & Truth")
-    plt.imshow(
-        np.abs(oderom_gt[rdn_idx] - dmd_pred[: oderom_gt.shape[1]]),
-        extent=[0, 22, ts_test[-1], ts_test[0]],
-    )
-    plt.colorbar(location="bottom")
-    plt.subplot(2, 5, 10)
-    plt.title("Diff ODE-ROM & Truth")
-    plt.imshow(diff2, vmin=mini, vmax=maxi, extent=[0, 22, ts_test[-1], ts_test[0]])
-    plt.colorbar(location="bottom")
-    plt.savefig(dir_to_add + f"images/ks_dmd_predictions_{i}.png")
-    plt.close()
+        ts_aux, oderom_pred, oderom_gt = ode_trainer.evaluate(
+            ts_test, test_data, ts_test.shape[0], False
+        )
+
+        diff = torch.abs(dderom_pred[rdn_idx] - dderom_gt[rdn_idx]).detach().numpy()
+        diff2 = torch.abs(oderom_pred[rdn_idx] - oderom_gt[rdn_idx]).detach().numpy()
+
+        maxi, mini = min(np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
+        colormap = plt.set_cmap("Spectral")
+        plt.figure(figsize=(45, 35))
+        plt.suptitle("DMD predictions")
+        plt.subplot(2, 5, 1)
+        plt.title("Ground Truth")
+        plt.imshow(dderom_gt[rdn_idx], extent=[0, 22, ts_aux[-1], ts_aux[0]])
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 2)
+        plt.title("DDE-ROM")
+        plt.imshow(
+            dderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_aux[-1], ts_aux[0]]
+        )
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 3)
+        plt.title("ROM")
+        plt.imshow(dmd_pred, extent=[0, 22, ts_aux[-1], ts_aux[0]])
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 4)
+        plt.title("Diff ROM & Truth")
+        plt.imshow(
+            np.abs(dderom_gt[rdn_idx] - dmd_pred[: dderom_gt.shape[1]]),
+            extent=[0, 22, ts_aux[-1], ts_aux[0]],
+        )
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 5)
+        plt.title("Diff DDE-ROM & Truth")
+        plt.imshow(diff, vmin=mini, vmax=maxi, extent=[0, 22, ts_aux[-1], ts_aux[0]])
+        plt.colorbar(
+            location="bottom",
+        )
+
+        plt.subplot(2, 5, 6)
+        plt.title("Ground Truth")
+        plt.imshow(oderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 7)
+        plt.title("ODE-ROM")
+        plt.imshow(
+            oderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_test[-1], ts_test[0]]
+        )
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 8)
+        plt.title("ROM")
+        plt.imshow(dmd_pred, extent=[0, 22, ts_test[-1], ts_test[0]])
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 9)
+        plt.title("Diff ROM & Truth")
+        plt.imshow(
+            np.abs(oderom_gt[rdn_idx] - dmd_pred[: oderom_gt.shape[1]]),
+            extent=[0, 22, ts_test[-1], ts_test[0]],
+        )
+        plt.colorbar(location="bottom")
+        plt.subplot(2, 5, 10)
+        plt.title("Diff ODE-ROM & Truth")
+        plt.imshow(diff2, vmin=mini, vmax=maxi, extent=[0, 22, ts_test[-1], ts_test[0]])
+        plt.colorbar(location="bottom")
+        plt.savefig(args.output_path + f"/ks_ode_and_dde_dmd_predictions_{i}.png")
+        plt.close()

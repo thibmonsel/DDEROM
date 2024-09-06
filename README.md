@@ -82,6 +82,8 @@ Inside `launch.sh` you might specify :
 - the number of modes used for POD Garlerkin `$MODES`
 - the initial learning rate `$LR`
 
+You will also has to choose by (un)commenting which model to train via choosing `launch_*.sh`.
+
 To launch an experiment run : 
 
 ```bash 
@@ -94,4 +96,5 @@ If `EXP_PATH` is not specified the experiments meta data will be saved in `./met
 
 ## Processing results 
 
-TO DO
+To visualize your trained networks, you will have to specify where your dataset are located by modifying `$DATASET_SAVE_DIR`. Same will go for the path the CD/ODE/DDE-ROM models by `$SAVED_DDEROM_PATH`, `$SAVED_ODEROM_PATH` and `$SAVED_CDROM_PATH`.
+

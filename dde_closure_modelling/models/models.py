@@ -430,3 +430,5 @@ class ODEROM(nn.Module):
     def call_rom(self, t, z, args):
         ret = self.linear_part(z) + self.nl_part(z)
         return ret
+
+

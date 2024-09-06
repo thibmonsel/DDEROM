@@ -45,7 +45,6 @@ if __name__ == "__main__":
     test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")
 
-
     ts_train = to_tensor(ts_train).to(device)
     ts_val = to_tensor(ts_val).to(device)
     ts_test = to_tensor(ts_test).to(device)

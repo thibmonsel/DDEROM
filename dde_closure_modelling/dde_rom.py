@@ -152,9 +152,9 @@ if __name__ == "__main__":
 
         pod_basis.save(default_dir + "/ode/saved_data/")
 
-    else :
+    else:
         raise ValueError("Cant recognize model")
-    
+
     dic_data = {
         "metadata": {
             "nb_modes": n_modes,
@@ -164,7 +164,9 @@ if __name__ == "__main__":
             "testset_size": a_val_data.shape[0],
             "batch_size ": train_loader.batch_size,
             "nb_delays": args.delays,
-            "delays_init": list([delay.item() for delay in list_delays.cpu()]) if args.model == "dde" else None,
+            "delays_init": list([delay.item() for delay in list_delays.cpu()])
+            if args.model == "dde"
+            else None,
             "init_ts_length": init_ts_length,
             "validate_every": validate_every,
             "patience": args.patience,

@@ -27,9 +27,7 @@ if __name__ == "__main__":
     parser.add_argument("--patience", type=int, required=True)
     parser.add_argument("--lr", type=float, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
-    parser.add_argument(
-        "--model", default="dde", choices=["dde", "ode"]
-    )
+    parser.add_argument("--model", default="dde", choices=["dde", "ode"])
     parser.add_argument("--data_saving_path", required=True)
     parser.add_argument(
         "--dataset",

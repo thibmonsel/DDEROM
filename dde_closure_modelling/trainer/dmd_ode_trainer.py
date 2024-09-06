@@ -256,21 +256,6 @@ class DMDODETrainer(BaseTrainer):
 
         return torch.tensor(eval_losses)
 
-    def compare_statistics(self, data_gt, data_pred, saving_path):
-        sns.kdeplot(
-            data=data_gt.cpu().detach().numpy().flatten(),
-            ax=plt.gca(),
-            label="Truth",
-            linewidth=5.0,
-        )
-        sns.kdeplot(
-            data=data_pred.cpu().detach().numpy().flatten(),
-            ax=plt.gca(),
-            label="Prediction",
-            linewidth=5.0,
-        )
-        plt.savefig(saving_path)
-        plt.close()
 
     @staticmethod
     def plot_lr_evol(lr_evol, saving_path):

@@ -5,8 +5,45 @@ import numpy as np
 import torch
 from dde_closure_modelling.models.parametric_ks import ParametricKS
 import sys
+import seaborn as sns
+import matplotlib.pyplot as plt
 
 
+def compare_statistics(data_gt, data_pred, label, datapred2=None):
+    nb_modes = data_gt.shape[-1]
+    if nb_modes > 10:
+        row, col = nb_modes // 5, 5
+    else:
+        row, col = nb_modes // 2, 2
+    for i in range(nb_modes):
+        plt.subplot(row, col, i + 1)
+
+        sns.kdeplot(
+            data=data_gt[..., i].flatten(),
+            ax=plt.gca(),
+            linewidth=8.0,
+            label=label[0],
+        )
+        sns.kdeplot(
+            data=data_pred[..., i].flatten(),
+            ax=plt.gca(),
+            linestyle="--",
+            label=label[1],
+            linewidth=8.0,
+            color="#2ca02c",
+        )
+        if datapred2 is not None:
+            sns.kdeplot(
+                data=datapred2[..., i].flatten(),
+                linestyle="--",
+                ax=plt.gca(),
+                label=label[2],
+                linewidth=8.0,
+                color="#ff7f0e",
+            )
+        plt.title(r"$\alpha_{:}$".format(i))
+    plt.legend()
+    
 def check_split_indices(ys, saving_path, nb_split_indices):
     for i in range(1, nb_split_indices + 1):
         if not os.path.exists(saving_path + f"/train_indices_{i}.pt"):
