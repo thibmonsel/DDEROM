@@ -1,10 +1,17 @@
 # DDEROM
-Reduced Order Modelling with Neural DDE
+
+This repository is for Reduced Order Modelling with Neural DDEs.
 
 ## Installing 
 
 ```bash
-git clone ...
+git clone https://github.com/thibmonsel/DDEROM.git
+```
+
+Install relevant dependencies via :
+
+```bash 
+pip install -e . 
 ```
 
 After cloning the repository, you'll need to initialize and update the submodules : 
@@ -13,6 +20,24 @@ After cloning the repository, you'll need to initialize and update the submodule
 git submodule init
 git submodule update
 ```
+
+## Repository organization
+
+`dde_closure_modelling` contains all the necessary code for the ROMs.
+
+- `dde_closure_modelling/bash_scripts/` all scripts to run for reproducing experiments
+- `dde_closure_modelling/data_generation/` contains functions for data generations
+- `dde_closure_modelling/models/` contains all model instantiations
+- `dde_closure_modelling/trainer/` contains all trainer classes used for each closure term
+- `dde_closure_modelling/ks_results_processing` are helper files to process results for KS System
+- `dde_closure_modelling/kol_results_processing` are helper files to process results for Kolmogorov flow
+
+`cd_rom_public/` is a fork from the original repository [here](https://github.com/emenier/cd_rom_public) with some adaptations.
+
+`torchdde/` is a submodule dependency that allows to integrate DDEs.
+
+| WARNING: This version of torchdde is outdated if you wish to use DDEs please clone the latest HEAD. |
+| --- |
 
 ## Datasets
 
@@ -43,3 +68,30 @@ python data_generator.py --dataset_saving_path=DATASET_SAVE_DIR --dataset=kolmog
 
 where `DATASET_SAVE_DIR` needs to be specified.
 
+## Running experiments
+
+To run experiments you must go in `dde_closure_modelling/bash_scripts/` and modify the content of `launch.sh`.
+
+Inside `launch.sh` you might specify : 
+
+- the dataset `$DATASET` (`"ks_rom" or " kolmogorov/grid_32") 
+- the type of closure model used `$MODEL` ("ode" or "dde") 
+- the number of delays `$DELAYS` used for DDEs
+- the seed `$SEED`
+- the patience `$PATIENCE`
+- the number of modes used for POD Garlerkin `$MODES`
+- the initial learning rate `$LR`
+
+To launch an experiment run : 
+
+```bash 
+bash launch EXP_PATH
+```
+
+where `EXP_PATH` is subdirectory that will be created in which you training data, losses and others will be saved (`./meta_data/EXP_PATH/FILENAME_THAT_WAS_LAUNCHED`). 
+
+If `EXP_PATH` is `None` the experiments meta data will be saved in `./meta_data/FILENAME_THAT_WAS_LAUNCHED`
+
+## Processing results 
+
+TO DO

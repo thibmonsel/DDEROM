@@ -44,6 +44,7 @@ export now
 export DATA_SAVING_DIR
 
 # If one a GPU cluster change bash to sbatch
+
 # Launch original CD ROM model with POD Garlerkin for KS
 # bash "${SCRIPT_DIR}/launch_cd_rom.sh" "$1"
 # Launch modified CD ROM model with DMD for KS

@@ -13,7 +13,6 @@ from torchdde import RK4
 from trainer.dmd_dde_trainer import DMDDDETrainer
 from trainer.dmd_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
-from cd_rom_public.cd_rom.cdrom import DMDCDROMNS
 import warnings
 import pandas as pd
 import torch.nn as nn
