@@ -72,7 +72,7 @@ where `DATASET_SAVE_DIR` needs to be specified.
 
 To run experiments you must go in `dde_closure_modelling/bash_scripts/` and modify the content of `launch.sh`.
 
-Inside `launch.sh` you might specify : 
+Inside `dde_closure_modelling/bash_scripts/launch.sh` you might specify : 
 
 - the dataset `$DATASET` (`"ks_rom"` or `"kolmogorov/grid_32"`) 
 - the type of closure model used `$MODEL` (`"ode"` or `"dde"`) 
@@ -84,10 +84,10 @@ Inside `launch.sh` you might specify :
 
 You will also has to choose by (un)commenting which model to train via choosing `launch_*.sh`.
 
-To launch an experiment run : 
+To launch an experiment run from the repository's root : 
 
 ```bash 
-bash launch EXP_PATH
+bash dde_closure_modelling/bash_scripts/launch.sh EXP_PATH
 ```
 
 For all runs, training meta data (i.e training curves, visualization, etc...) will be saved by default in the directory `./meta_data/EXP_PATH/LAUNCHED_FILE/DATESTAMP` where `DATESTAMP` is the time the file was launched (an example can be `meta_data/this_is_a_test/cd_rom/09_06_2024_11:09:50`).
