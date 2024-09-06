@@ -1,22 +1,23 @@
 import os
 import random
+import warnings
 
+import argparse
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
+import torch.nn as nn
 from torch.utils.data import DataLoader
+from torchdde import RK4
+from pydmd import DMD
 
 from cd_rom_public.cd_rom import training_assets
 from cd_rom_public.cd_rom.cdrom import DMDCDROM
-from pydmd import DMD
 from dde_closure_modelling.models import to_tensor
-import torch.nn as nn
-from torchdde import RK4
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
 from dde_closure_modelling.models.models import DDE_DMDROM
-import warnings
-import argparse
-import matplotlib
+from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
+
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -62,6 +63,7 @@ if __name__ == "__main__":
     ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")
 
+    test_data = to_tensor(test_data).to(device)
     ts_train = to_tensor(ts_train).to(device)
     ts_test = to_tensor(ts_test).to(device)
 
@@ -70,14 +72,13 @@ if __name__ == "__main__":
     Y = train_data[:, 1:].reshape(-1, 128).T
     dmd = DMD(svd_rank=40).fit(X, Y)
 
-
     saved_cdrom_path = args.saved_cdrom_path
     saved_dderom_path = args.saved_dderom_path
     random.shuffle(saved_dderom_path)
     random.shuffle(saved_cdrom_path)
 
-    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
-    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cdrom")
+    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dmd_rom")
+    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cd_dmd_rom")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_cdrom)
 
@@ -96,7 +97,7 @@ if __name__ == "__main__":
         activation=activation,
     )
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dde_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(saved_dderom_path[0] + "/dmd_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -117,7 +118,7 @@ if __name__ == "__main__":
 
     idx = np.random.randint(0, len(sub_fold_cdrom))
 
-    data_load = torch.load(saved_cdrom_path[0] + "/cdrom/" + sub_fold_cdrom[0] + "/best_model.trch",
+    data_load = torch.load(saved_cdrom_path[0] + "/cd_dmd_rom/" + sub_fold_cdrom[0] + "/best_model.trch",
         map_location=torch.device("cpu"),
     )
     cd_dmd_rom.load_state_dict(data_load["model_state"])
@@ -144,14 +145,14 @@ if __name__ == "__main__":
 
     for i in range(8):
         rdn_idx = np.random.randint(0, test_data.shape[0])
-        l = []
+        prediction = []
         X0 = test_data[rdn_idx, 0].cpu().detach().numpy()
         for t in ts_test:
             new_X0 = dmd.predict(X0)
-            l.append(new_X0)
+            prediction.append(new_X0)
             X0 = new_X0
-        l = np.stack(l, axis=1)
-        dmd_pred = l.real.T
+        prediction = np.stack(prediction, axis=1)
+        dmd_pred = prediction.real.T
 
         trainer = DMDDDETrainer(
             dderom,

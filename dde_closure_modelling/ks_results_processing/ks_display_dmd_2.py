@@ -26,12 +26,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Running node experiments")
     parser.add_argument("--data_saving_path", required=True)
     parser.add_argument(
-        "--saved_odderom_path",
-        nargs="+",
-        type=str,
-        help="A list of paths of the saved models to process",
-    )
-    parser.add_argument(
         "--saved_dderom_path",
         nargs="+",
         type=str,
@@ -74,7 +68,7 @@ if __name__ == "__main__":
     random.shuffle(saved_oderom_path)
 
     sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
-    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/cdrom")
+    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dde_rom")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 
