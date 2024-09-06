@@ -14,7 +14,7 @@ Install relevant dependencies via :
 pip install -e . 
 ```
 
-After cloning the repository, you'll need to initialize and update the submodules : 
+After cloning and installing the repository, you'll need to initialize and update the submodules : 
 
 ```bash
 git submodule init
@@ -74,8 +74,8 @@ To run experiments you must go in `dde_closure_modelling/bash_scripts/` and modi
 
 Inside `launch.sh` you might specify : 
 
-- the dataset `$DATASET` (`"ks_rom" or " kolmogorov/grid_32") 
-- the type of closure model used `$MODEL` ("ode" or "dde") 
+- the dataset `$DATASET` (`"ks_rom"` or `"kolmogorov/grid_32"`) 
+- the type of closure model used `$MODEL` (`"ode"` or `"dde"`) 
 - the number of delays `$DELAYS` used for DDEs
 - the seed `$SEED`
 - the patience `$PATIENCE`
