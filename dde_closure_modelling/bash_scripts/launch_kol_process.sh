@@ -39,9 +39,11 @@ python "${SCRIPT_DIR}/../kol_results_processing/kol_display_dmd.py" \
     --output_path="${OUTPUT_PATH}"
 
 # Move output files or handle local execution
-{
-    mv "out${SLURM_JOB_ID}.out" "${OUTPUT_PATH}/"
-    mv "out${SLURM_JOB_ID}.err" "${OUTPUT_PATH}/"
-} || {
-    echo "Running locally"
-}
+if [ -n "${SLURM_JOB_ID}" ]; then
+    # We're running on SLURM
+    mv "out${SLURM_JOB_ID}.out" "${OUTPUT_PATH}/" || echo "Warning: Could not move output file"
+    mv "out${SLURM_JOB_ID}.err" "${OUTPUT_PATH}/" || echo "Warning: Could not move error file"
+    echo "Moved SLURM output files to ${OUTPUT_PATH}/"
+else
+    echo "Running locally (not in a SLURM job)"
+fi

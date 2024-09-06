@@ -42,9 +42,11 @@ python "${SCRIPT_DIR}/../${python_filename}" \
     --delays="${DELAYS}"
 
 # Move output files or handle local execution
-{
-    mv "out${SLURM_JOB_ID}.out" "${default_dir}/"
-    mv "out${SLURM_JOB_ID}.err" "${default_dir}/"
-} || {
-    echo "Running locally"
-}
+if [ -n "${SLURM_JOB_ID}" ]; then
+    # We're running on SLURM
+    mv "out${SLURM_JOB_ID}.out" "${OUTPUT_PATH}/" || echo "Warning: Could not move output file"
+    mv "out${SLURM_JOB_ID}.err" "${OUTPUT_PATH}/" || echo "Warning: Could not move error file"
+    echo "Moved SLURM output files to ${OUTPUT_PATH}/"
+else
+    echo "Running locally (not in a SLURM job)"
+fi
