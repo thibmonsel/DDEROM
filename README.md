@@ -32,7 +32,7 @@ git submodule update
 - `dde_closure_modelling/ks_results_processing` are helper files to process results for KS System
 - `dde_closure_modelling/kol_results_processing` are helper files to process results for Kolmogorov flow
 
-`cd_rom_public/` is a fork from the original repository [here](https://github.com/emenier/cd_rom_public) with some adaptations.
+`cd_rom_public/` is a submodule of a forked repository [here](https://github.com/emenier/cd_rom_public) with some adaptations.
 
 `torchdde/` is a submodule dependency that allows to integrate DDEs.
 
@@ -88,9 +88,9 @@ To launch an experiment run :
 bash launch EXP_PATH
 ```
 
-where `EXP_PATH` is subdirectory that will be created in which you training data, losses and others will be saved (`./meta_data/EXP_PATH/FILENAME_THAT_WAS_LAUNCHED`). 
+For all runs, training meta data (i.e training curves, visualization, etc...) will be saved by default in the directory `./meta_data/EXP_PATH/LAUNCHED_FILE/DATESTAMP` where `DATESTAMP` is the time the file was launched (an example can be `meta_data/this_is_a_test/cd_rom/09_06_2024_11:09:50`).
 
-If `EXP_PATH` is `None` the experiments meta data will be saved in `./meta_data/FILENAME_THAT_WAS_LAUNCHED`
+If `EXP_PATH` is not specified the experiments meta data will be saved in `./meta_data/LAUNCHED_FILE/DATESTAMP`.
 
 ## Processing results 
 
