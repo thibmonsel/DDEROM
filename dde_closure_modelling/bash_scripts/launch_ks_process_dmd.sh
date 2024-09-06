@@ -42,7 +42,7 @@ python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd.py" \
     --delays="${DELAYS}" \
     --output_path="${OUTPUT_PATH}" 
 
-# echo "Finished plotting CD-ROM and DDE-ROM"
+echo "Finished plotting CD-ROM and DDE-ROM"
 
 # # Plot visualization of ODE-ROM and DDE-ROM
 python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd_2.py" \
@@ -52,6 +52,7 @@ python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd_2.py" \
     --dataset="${DATASET}" \
     --delays="${DELAYS}" \
     --output_path="${OUTPUT_PATH}" 
+
 
 echo "Finished plotting ODE-ROM and DDE-ROM"
 

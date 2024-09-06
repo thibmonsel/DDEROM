@@ -96,5 +96,22 @@ If `EXP_PATH` is not specified the experiments meta data will be saved in `./met
 
 ## Processing results 
 
-To visualize your trained networks, you will have to specify where your dataset are located by modifying `$DATASET_SAVE_DIR`. Same will go for the path the CD/ODE/DDE-ROM models by `$SAVED_DDEROM_PATH`, `$SAVED_ODEROM_PATH` and `$SAVED_CDROM_PATH`.
+To visualize your trained networks, you will have to specify where your dataset are located by modifying `$DATASET_SAVE_DIR` and the dataset used `$DATASET`. Same will go for the path the CD/ODE/DDE-ROM models by `$SAVED_DDEROM_PATH`, `$SAVED_ODEROM_PATH` and `$SAVED_CDROM_PATH`. Other bash variables needs to be changed depending on the training hyperparameters (.e.g `$DELAYS$`).
 
+For processing KS system POD Galerkin trained models : 
+
+```bash 
+bash dde_closure_modelling/bash_scripts/launch_ks_process_pod.sh
+``` 
+
+For processing KS system DMD trained models : 
+
+```bash 
+bash dde_closure_modelling/bash_scripts/launch_ks_process_dmd.sh
+``` 
+
+For processing Kolmogorov flow DMD trained models : 
+
+```bash 
+bash dde_closure_modelling/bash_scripts/launch_kol_process.sh
+``` 
