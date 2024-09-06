@@ -24,7 +24,9 @@ if __name__ == "__main__":
     parser.add_argument("--patience", type=int, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
     parser.add_argument("--lr", type=float, required=True)
-    parser.add_argument("--data_saving_path", default="../data/", required=False)
+    parser.add_argument("--data_saving_path", required=True)
+    parser.add_argument("--delays", required=False)
+
     parser.add_argument(
         "--dataset",
         required=True,
@@ -40,12 +42,12 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    data = np.load(args.data_saving_path + args.dataset + "/data.npy")
-    ts_train = np.load(args.data_saving_path + args.dataset + "/ts.npy")
+    data = np.load(args.data_saving_path + "/" + args.dataset + "/data.npy")
+    ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/ts.npy")
     train_idx, val_idx, test_idx = (
-        torch.load(args.data_saving_path + args.dataset + "/train_indices_1.pt"),
-        torch.load(args.data_saving_path + args.dataset + "/val_indices_1.pt"),
-        torch.load(args.data_saving_path + args.dataset + "/test_indices_1.pt"),
+        torch.load(args.data_saving_path + "/" + args.dataset + "/train_indices_1.pt"),
+        torch.load(args.data_saving_path + "/" + args.dataset + "/val_indices_1.pt"),
+        torch.load(args.data_saving_path + "/" + args.dataset + "/test_indices_1.pt"),
     )
 
     train_data, val_data, test_data = data[train_idx], data[val_idx], data[test_idx]

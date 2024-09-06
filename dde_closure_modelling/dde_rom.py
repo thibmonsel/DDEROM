@@ -29,8 +29,8 @@ if __name__ == "__main__":
     parser.add_argument("--patience", type=int, required=True)
     parser.add_argument("--lr", type=float, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
-    parser.add_argument("--model", default="all", choices=["dde", "ode"])
-    parser.add_argument("--data_saving_path", default="../data/", required=False)
+    parser.add_argument("--model", default="dde", choices=["dde", "ode"])
+    parser.add_argument("--data_saving_path", required=True)
     parser.add_argument(
         "--dataset",
         choices=["ks_rom"],
@@ -47,12 +47,12 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy")
-    ts_train = np.load(args.data_saving_path + args.dataset + "/train_ts.npy")
-    val_data = np.load(args.data_saving_path + args.dataset + "/val_data.npy")
-    ts_val = np.load(args.data_saving_path + args.dataset + "/ts_val.npy")
-    test_data = np.load(args.data_saving_path + args.dataset + "/test_data.npy")
-    ts_test = np.load(args.data_saving_path + args.dataset + "/ts_test.npy")
+    train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
+    ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
+    val_data = np.load(args.data_saving_path + "/" + args.dataset + "/val_data.npy")
+    ts_val = np.load(args.data_saving_path + "/" + args.dataset + "/ts_val.npy")
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")
+    ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")
 
     ts_train = to_tensor(ts_train).to(device)
     ts_val = to_tensor(ts_val).to(device)
@@ -114,7 +114,18 @@ if __name__ == "__main__":
         )
         dderom = dderom.to(device)
 
-    if args.model == "ode":
+        trainer = DDETrainer(
+            pod_basis,
+            dderom,
+            lr_init=lr,
+            lr_final=lr / 100,
+            saving_path=default_dir,
+            solver=RK4(),
+        )
+
+        pod_basis.save(default_dir + "/dde/saved_data/")
+
+    elif args.model == "ode":
         dderom = ODEROM(
             modes=pod_basis.modes,
             rom=ks_rom,
@@ -129,20 +140,7 @@ if __name__ == "__main__":
             "NDDE params",
             sum(p.numel() for p in dderom.parameters() if p.requires_grad),
         )
-    if args.model == "dde":
-        trainer = DDETrainer(
-            pod_basis,
-            dderom,
-            lr_init=lr,
-            lr_final=lr / 100,
-            saving_path=default_dir,
-            solver=RK4(),
-        )
 
-        pod_basis.save(default_dir + "/dde/saved_data/")
-
-    if args.model == "ode":
-        list_delays = torch.tensor([0.0])
         trainer = ODETrainer(
             pod_basis,
             dderom,
@@ -154,6 +152,9 @@ if __name__ == "__main__":
 
         pod_basis.save(default_dir + "/ode/saved_data/")
 
+    else :
+        raise ValueError("Cant recognize model")
+    
     dic_data = {
         "metadata": {
             "nb_modes": n_modes,
@@ -163,7 +164,7 @@ if __name__ == "__main__":
             "testset_size": a_val_data.shape[0],
             "batch_size ": train_loader.batch_size,
             "nb_delays": args.delays,
-            "delays_init": list([l.item() for l in list_delays.cpu()]),
+            "delays_init": list([delay.item() for delay in list_delays.cpu()]) if args.model == "dde" else None,
             "init_ts_length": init_ts_length,
             "validate_every": validate_every,
             "patience": args.patience,

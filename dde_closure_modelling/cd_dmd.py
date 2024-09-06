@@ -22,7 +22,7 @@ if __name__ == "__main__":
     parser.add_argument("--patience", type=int, required=True)
     parser.add_argument("--init_ts_length", type=int, required=True)
     parser.add_argument("--lr", type=float, required=True)
-    parser.add_argument("--data_saving_path", default="../data/", required=False)
+    parser.add_argument("--data_saving_path", required=True)
     parser.add_argument(
         "--dataset",
         choices=["ks_rom"],
@@ -39,12 +39,12 @@ if __name__ == "__main__":
     #### GENERATING DATA #####
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_data = np.load(args.data_saving_path + args.dataset + "/train_data.npy")
-    ts_train = np.load(args.data_saving_path + args.dataset + "/train_ts.npy")
-    val_data = np.load(args.data_saving_path + args.dataset + "/val_data.npy")
-    ts_val = np.load(args.data_saving_path + args.dataset + "/ts_val.npy")
-    test_data = np.load(args.data_saving_path + args.dataset + "/test_data.npy")
-    ts_test = np.load(args.data_saving_path + args.dataset + "/ts_test.npy")
+    train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
+    ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
+    val_data = np.load(args.data_saving_path + "/" + args.dataset + "/val_data.npy")
+    ts_val = np.load(args.data_saving_path + "/" + args.dataset + "/ts_val.npy")
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")
+    ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")
 
     # Computing train DMD
     X = train_data[:, :-1].reshape(-1, 128).T
