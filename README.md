@@ -36,7 +36,7 @@ git submodule update
 
 `torchdde/` is a submodule dependency that allows to integrate DDEs.
 
-| WARNING: This version of torchdde is outdated if you wish to use DDEs please clone the latest HEAD. |
+| WARNING: The torchdde used in this project is based off a specific commit. If you wish to use DDEs in another context please clone the latest HEAD of torchdde. |
 | --- |
 
 ## Datasets
