@@ -12,6 +12,7 @@ urls = {repository = "https://github.com/thibmonsel/DDEROM" }
 dependencies = [
     "jax-cfd @ git+https://github.com/google/jax-cfd.git@main",
     "torch>=2.1",
+    "torchvision",
     "matplotlib",
     "numpy",
     "scipy",
