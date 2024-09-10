@@ -12,8 +12,10 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"
 
-# for ode/dde ROM you need to use kol_dderom_dmd or change to kol_cdrom_dmd for CD ROM
+# for ode/dde ROM you need to use kol_dderom_dmd
 python_filename="kol_dderom_dmd.py"
+# to launch CD ROM model use kol_cdrom_dmd.py
+# python_filename="kol_cdrom_dmd.py"
 directory_name_py="${python_filename%.py}"
 
 echo "Will execute file: ${python_filename}"
