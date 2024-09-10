@@ -20,7 +20,8 @@ dependencies = [
     "scipy",
     "jaxtyping>=0.2.24",
     "typing_extensions>=4.5.0",
-    "tqdm"
+    "tqdm",
+    "torchdde @ git+https://github.com/thibmonsel/torchdde.git@dderom_branch"
 ]
 
 [build-system]
