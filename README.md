@@ -14,6 +14,9 @@ Install relevant dependencies via :
 pip install -e . 
 ```
 
+NB : `torchdde/` is a dependency installed that allows to integrate DDEs (**WARNING: The torchdde used in this project is based off a specific commit. If you wish to use DDEs in another context please clone the latest HEAD of `torchdde`.**)
+
+
 After cloning and installing the repository, you'll need to initialize and update the submodules : 
 
 ```bash
@@ -34,10 +37,6 @@ git submodule update
 
 `cd_rom_public/` is a submodule of a forked repository [here](https://github.com/emenier/cd_rom_public) with some adaptations.
 
-`torchdde/` is a submodule dependency that allows to integrate DDEs.
-
-| WARNING: The torchdde used in this project is based off a specific commit. If you wish to use DDEs in another context please clone the latest HEAD of torchdde. |
-| --- |
 
 ## Datasets
 
