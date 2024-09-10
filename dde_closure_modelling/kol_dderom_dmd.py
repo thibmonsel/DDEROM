@@ -28,6 +28,11 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, required=True)
     parser.add_argument("--data_saving_path", required=True)
     parser.add_argument(
+        "--model",
+        required=True,
+        choices=["dde", "ode"],
+    )
+    parser.add_argument(
         "--dataset",
         required=True,
         choices=["kolmogorov/grid_32"],
@@ -108,55 +113,103 @@ if __name__ == "__main__":
         1,
         args.patience,
     )
-    dderom = DDE_DMDROM_NS(
-        delays=list_delays,
-        A=A,
-        hidden_channels=32,
-        activation=nn.SiLU,
-    )
-    replace_all_batch_norm_modules_(dderom)
+    hidden_channels = 32
+    if args.model == "dde" :
+        dderom = DDE_DMDROM_NS(
+            delays=list_delays,
+            A=A,
+            hidden_channels=hidden_channels,
+            activation=nn.SiLU,    
+        )
+        replace_all_batch_norm_modules_(dderom)
 
-    dderom = dderom.to(device)
+        dderom = dderom.to(device)
 
-    print(
-        "NDDE params",
-        sum(p.numel() for p in dderom.parameters() if p.requires_grad),
-    )
+        print(
+            "NDDE params",
+            sum(p.numel() for p in dderom.parameters() if p.requires_grad),
+        )
 
-    trainer = DMDDDETrainer(
-        dderom,
-        lr_init=lr,
-        lr_final=lr / 100,
-        saving_path=default_dir,
-        solver=RK4(),
-    )
+        trainer = DMDDDETrainer(
+            dderom,
+            lr_init=lr,
+            lr_final=lr / 100,
+            saving_path=default_dir,
+            solver=RK4(),
+        )
 
-    dic_data = {
-        "metadata": {
-            "seed": args.seed,
-            "input_shape": train_data.shape,
-            "dataset_size": train_data.shape[0],
-            "testset_size": val_data.shape[0],
-            "batch_size ": train_loader.batch_size,
-            "nb_delays": args.delays,
-            "delays_init": list([l.item() for l in list_delays.cpu()]),
-            "init_ts_length": init_ts_length,
-            "validate_every": validate_every,
-            "patience": args.patience,
-            "lr_init": trainer.lr_init,
-            "lr_final": trainer.lr_final,
-            "max_epochs": max_epochs,
-            "nb_parameters ": sum(p.numel() for p in dderom.parameters()),
-            "dde_model_name": dderom.__class__.__name__,
-            "dde_model_structure": str(dderom).split("\n"),
-            "model_name": dderom.__class__.__name__,
-            "optimizer_state_dict": trainer.optimizers.state_dict(),
+        dic_data = {
+            "metadata": {
+                "seed": args.seed,
+                "input_shape": train_data.shape,
+                "dataset_size": train_data.shape[0],
+                "testset_size": val_data.shape[0],
+                "batch_size ": train_loader.batch_size,
+                "nb_delays": args.delays,
+                "delays_init": list([l.item() for l in list_delays.cpu()]),
+                "init_ts_length": init_ts_length,
+                "validate_every": validate_every,
+                "patience": args.patience,
+                "lr_init": trainer.lr_init,
+                "lr_final": trainer.lr_final,
+                "max_epochs": max_epochs,
+                "nb_parameters ": sum(p.numel() for p in dderom.parameters()),
+                "dde_model_name": dderom.__class__.__name__,
+                "dde_model_structure": str(dderom).split("\n"),
+                "model_name": dderom.__class__.__name__,
+                "optimizer_state_dict": trainer.optimizers.state_dict()
+                                }
         }
-    }
 
-    with open(default_dir + "/dde/hyper_parameters.json", "w") as file:
-        json.dump([dic_data], file)
+        with open(default_dir + "/dde/hyper_parameters.json", "w") as file:
+            json.dump([dic_data], file)
+    
+    if args.model == "ode" :
+        dderom = ODE_DMDROM_NS(
+            A=A,
+            hidden_channels=hidden_channels,
+            activation=nn.SiLU,    
+        )
+        replace_all_batch_norm_modules_(dderom)
 
+        dderom = dderom.to(device)
+
+        print(
+            "NDDE params",
+            sum(p.numel() for p in dderom.parameters() if p.requires_grad),
+        )
+
+        trainer = DMDODETrainer(
+            dderom,
+            lr_init=lr,
+            lr_final=lr / 100,
+            saving_path=default_dir,
+            solver=RK4(),
+        )
+
+        dic_data = {
+            "metadata": {
+                "seed": args.seed,
+                "input_shape": train_data.shape,
+                "dataset_size": train_data.shape[0],
+                "testset_size": val_data.shape[0],
+                "batch_size ": train_loader.batch_size,
+                "init_ts_length": init_ts_length,
+                "validate_every": validate_every,
+                "patience": args.patience,
+                "lr_init": trainer.lr_init,
+                "lr_final": trainer.lr_final,
+                "max_epochs": max_epochs,
+                "nb_parameters ": sum(p.numel() for p in dderom.parameters()),
+                "dde_model_name": dderom.__class__.__name__,
+                "dde_model_structure": str(dderom).split("\n"),
+                "model_name": dderom.__class__.__name__,
+                "optimizer_state_dict": trainer.optimizers.state_dict()
+                                }
+        }
+
+        with open(default_dir + "/ode/hyper_parameters.json", "w") as file:
+            json.dump([dic_data], file)
     ##### plotting training data #####
     rdn_idx = np.random.randint(0, train_data.shape[0])
     prediction = []
