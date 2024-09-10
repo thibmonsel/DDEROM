@@ -17,6 +17,7 @@ dependencies = [
     "scipy",
     "jaxtyping>=0.2.24",
     "typing_extensions>=4.5.0",
+    "tqdm"
 ]
 
 [build-system]
