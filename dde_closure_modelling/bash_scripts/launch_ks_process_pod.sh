@@ -24,7 +24,7 @@ MODES="4" # 4, 8, 10
 
 mkdir -p $OUTPUT_PATH
 
-# GET MSE for KS System
+GET MSE for KS System
 python "${SCRIPT_DIR}/../ks_results_processing/ks_compute_mse_pod.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
     --saved_cdrom_path="${SAVED_CDROM_PATH}" \
