@@ -68,32 +68,67 @@ python data_generator.py --dataset_saving_path=DATASET_SAVE_DIR --dataset=kolmog
 where `DATASET_SAVE_DIR` needs to be specified.
 
 ## Running experiments
-
-To run experiments you must go in `dde_closure_modelling/bash_scripts/` and modify the content of `launch.sh`.
-
-Inside `dde_closure_modelling/bash_scripts/launch.sh` you might specify : 
-
-- the dataset `$DATASET` (`"ks_rom"` or `"kolmogorov/grid_32"`) 
-- the type of closure model used `$MODEL` (`"ode"` or `"dde"`) 
-- the number of delays `$DELAYS` used for DDEs
-- the seed `$SEED`
-- the patience `$PATIENCE`
-- the number of modes used for POD Garlerkin `$MODES`
-- the initial learning rate `$LR`
-
-You will also has to choose by (un)commenting which model to train via choosing `launch_*.sh`.
+### Relevant information
 
 To launch an experiment run from the repository's root : 
 
 ```bash 
-bash dde_closure_modelling/bash_scripts/launch.sh EXP_PATH
+bash dde_closure_modelling/bash_scripts/YOURSCRIPT.sh EXP_PATH
 ```
 
 For all runs, training meta data (i.e training curves, visualization, etc...) will be saved by default in the directory `./meta_data/EXP_PATH/LAUNCHED_FILE/DATESTAMP` where `DATESTAMP` is the time the file was launched (an example can be `meta_data/this_is_a_test/cd_rom/09_06_2024_11:09:50`).
 
 If `EXP_PATH` is not specified the experiments meta data will be saved in `./meta_data/LAUNCHED_FILE/DATESTAMP`.
 
-## Processing results 
+### Instructions for launching all training scripts files
+
+- 1a) To run the KS System with the POD Galerkin ROM and a CD ROM closure term, execute : 
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_cd_rom.sh
+```
+
+The user will have to modify `$MODES` and `$LR` bash variables inside the script to change the number of modes.
+
+- 1b) To run the KS System with the POD Galerkin ROM and a ODE/DDE closure term, execute : 
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_dde_rom.sh
+```
+
+The user will have to modify `$MODES`, `$LR` and `$MODEL` bash variables inside the script to change the number of modes and the closure model.
+
+- 1c) To run the KS System with the imcomplete linear model with a CD ROM like correction term, execute : 
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_cd_linear.sh
+```
+
+- 1d) To run the KS System with the imcomplete linear model with a ODE/DDE correction term, execute : 
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_dde_linear.sh
+```
+
+The user will have to modify `$MODEL` bash variable inside the script to change the type of closure model used.
+
+- 2a) To run the Kolmogorov flow experiments with the imcomplete linear model with a CD ROM like correction term, execute : 
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_kol_flow_cd_linear.sh
+```
+
+- 2b) To run the Kolmogorov flow experiments with the imcomplete linear model with a ODE/DDE correction term, execute : 
+
+
+```bash
+bash dde_closure_modelling/bash_scripts/launch_kol_flow_dde_linear.sh
+```
+
+The user will have to modify `$MODEL` bash variable inside the script to change the type of closure model used.
+
+
+### Processing results 
 
 To visualize your trained networks, you will have to specify where your dataset are located by modifying `$DATASET_SAVE_DIR` and the dataset used `$DATASET`. Same will go for the path the CD/ODE/DDE-ROM models by `$SAVED_DDEROM_PATH`, `$SAVED_ODEROM_PATH` and `$SAVED_CDROM_PATH`. Other bash variables needs to be changed depending on the training hyperparameters (.e.g `$DELAYS$`).
 
@@ -103,13 +138,13 @@ For processing KS system POD Galerkin trained models :
 bash dde_closure_modelling/bash_scripts/launch_ks_process_pod.sh
 ``` 
 
-For processing KS system DMD trained models : 
+For processing KS system imperfect linear trained models : 
 
 ```bash 
-bash dde_closure_modelling/bash_scripts/launch_ks_process_dmd.sh
+bash dde_closure_modelling/bash_scripts/launch_ks_process_linear.sh
 ``` 
 
-For processing Kolmogorov flow DMD trained models : 
+For processing Kolmogorov flow imperfect linear trained models : 
 
 ```bash 
 bash dde_closure_modelling/bash_scripts/launch_kol_process.sh

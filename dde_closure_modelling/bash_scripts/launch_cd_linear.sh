@@ -5,16 +5,26 @@
 #SBATCH --partition=besteffort
 #SBATCH --nodes=1
 #SBATCH -t 7-0
-#SBATCH --output=out%j.out  # output file name
-#SBATCH --error=out%j.err   # error file name (same as output here)
+#SBATCH --output=out%j.out
+#SBATCH --error=out%j.err
 
-set -x
+# These are default arguments for the experiments
+
+SEED=642
+MODES=2
+DELAYS=1
+DATASET=ks_rom  
+now=$(date +"%m_%d_%Y_%H:%M:%S")
+DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
+PATIENCE=30
+INIT_TS_LENGTH=20
+LR=0.001
 
 # Get the directory of the current script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"
 
-python_filename="dde_dmd.py"
+python_filename="cd_linear.py"
 directory_name_py="${python_filename%.py}"
 
 echo "Will execute file: ${python_filename}"
@@ -38,8 +48,7 @@ python "${SCRIPT_DIR}/../${python_filename}" \
     --patience="${PATIENCE}" \
     --lr="${LR}" \
     --dataset="${DATASET}" \
-    --data_saving_path="${DATA_SAVING_DIR}" \
-    --delays="${DELAYS}"
+    --data_saving_path="${DATA_SAVING_DIR}"
 
 # Move output files or handle local execution
 if [ -n "${SLURM_JOB_ID}" ]; then

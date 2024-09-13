@@ -10,6 +10,24 @@
 
 set -x
 
+# These are default arguments for the experiments
+SEED=642
+PATIENCE=50
+INIT_TS_LENGTH=40
+DELAYS=1
+DATASET=ks_rom
+now=$(date +"%m_%d_%Y_%H:%M:%S")
+DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
+
+#You must change these arguments depending on the number of modes 
+# chosen for POD Garlerkin ROM KS and the closure term used ODE or DDE
+
+MODEL=ode # dde,ode
+MODES=4 # 4, 8, 10
+LR=0.001 # 4 modes
+# LR=0.01 # 8 modes
+# LR=0.0005 # 10 modes
+
 # Get the directory of the current script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"

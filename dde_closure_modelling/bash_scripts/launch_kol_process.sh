@@ -30,7 +30,7 @@ python "${SCRIPT_DIR}/../kol_results_processing/kol_compute_mse.py" \
     --delays="${DELAYS}"
 
 
-python "${SCRIPT_DIR}/../kol_results_processing/kol_display_dmd.py" \
+python "${SCRIPT_DIR}/../kol_results_processing/kol_display_linear.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
     --saved_oderom_path="${SAVED_ODEROM_PATH}" \
     --data_saving_path="${DATASET_SAVE_DIR}" \
