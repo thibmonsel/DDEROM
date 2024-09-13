@@ -14,15 +14,14 @@ Install relevant dependencies via :
 pip install -e . 
 ```
 
-NB : `torchdde/` is a dependency installed that allows to integrate DDEs (**WARNING: The torchdde used in this project is based off a specific commit. If you wish to use DDEs in another context please clone the latest HEAD of `torchdde`.**)
-
-
 After cloning and installing the repository, you'll need to initialize and update the submodules : 
 
 ```bash
 git submodule init
 git submodule update
 ```
+
+NB : `torchdde/` is a dependency installed that allows to integrate DDEs (**WARNING: The torchdde used in this project is based off a specific commit. If you wish to use DDEs in another context please clone the latest HEAD of `torchdde`.**)
 
 ## Repository organization
 
