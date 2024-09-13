@@ -5,8 +5,8 @@ import torch
 from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 from torchdde import RK4
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
 import random
 import matplotlib.pyplot as plt
@@ -219,7 +219,7 @@ if __name__ == "__main__":
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
 
         plt.tight_layout()
-        plt.savefig(args.output_path + f"/kolmogorov_flow_dmd_predictions_{j}.png")
+        plt.savefig(args.output_path + f"/kolmogorov_flow_linear_predictions_{j}.png")
         plt.close()
 
         rows = [
@@ -277,5 +277,5 @@ if __name__ == "__main__":
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
 
         plt.tight_layout()
-        plt.savefig(args.output_path + f"/kolmogorov_flow_dmd_diff_predictions_{j}.png")
+        plt.savefig(args.output_path + f"/kolmogorov_flow_linear_diff_predictions_{j}.png")
         plt.close()

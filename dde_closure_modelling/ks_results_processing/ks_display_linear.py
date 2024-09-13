@@ -16,7 +16,7 @@ from cd_rom_public.cd_rom import training_assets
 from cd_rom_public.cd_rom.cdrom import DMDCDROM
 from dde_closure_modelling.models import to_tensor
 from dde_closure_modelling.models.models import DDE_DMDROM
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
 
 
 if __name__ == "__main__":

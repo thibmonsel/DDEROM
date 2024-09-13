@@ -1,5 +1,4 @@
-#!/bin/bash
-
+#!/bin/sh
 #SBATCH -J dde_exp
 #SBATCH --gres=gpu:1
 #SBATCH --partition=besteffort
@@ -9,6 +8,11 @@
 #SBATCH --error=out%j.err
 
 set -x
+
+
+# Get the directory of the current script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+echo "Script dir: ${SCRIPT_DIR}"
 
 # These are default arguments for the experiments
 SEED=642
@@ -22,15 +26,19 @@ DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
 #You must change these arguments depending on the number of modes 
 # chosen for POD Garlerkin ROM KS and the closure term used ODE or DDE
 
-MODEL=ode # dde,ode
-MODES=4 # 4, 8, 10
-LR=0.001 # 4 modes
-# LR=0.01 # 8 modes
-# LR=0.0005 # 10 modes
+MODEL=dde # dde,ode
 
-# Get the directory of the current script
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
-echo "Script dir: ${SCRIPT_DIR}"
+# 4 modes
+MODES=4 
+LR=0.001 
+
+# 8 modes
+# MODES=8
+# LR=0.01 
+
+# 10 modes
+# MODES=10
+# LR=0.0005 
 
 python_filename="dde_rom.py"
 directory_name_py="${python_filename%.py}"
@@ -58,7 +66,9 @@ python "${SCRIPT_DIR}/../${python_filename}" \
     --lr="${LR}" \
     --dataset="${DATASET}" \
     --data_saving_path="${DATA_SAVING_DIR}" \
-    --delays="${DELAYS}"
+    --delays="${DELAYS}" \
+    --n_modes="${MODES}" \
+    --model="${MODEL}" \
 
 # Move output files or handle local execution
 if [ -n "${SLURM_JOB_ID}" ]; then

@@ -9,10 +9,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM, to_tensor
+from dde_closure_modelling.models.models import DDELinearROM, ODELinearROM, to_tensor
 from torchdde import RK4
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import LinearODETrainer
 from pydmd import DMD
 import pickle
 
@@ -97,7 +97,7 @@ if __name__ == "__main__":
 
         dt = ts_train[1] - ts_train[0]
         dt.to(device)
-        dderom = DDE_DMDROM(
+        dderom = DDELinearROM(
             delays=list_delays,
             dmd=dmd,
             in_size=train_data.shape[-1],
@@ -114,7 +114,7 @@ if __name__ == "__main__":
             sum(p.numel() for p in dderom.parameters() if p.requires_grad),
         )
 
-        trainer = DMDDDETrainer(
+        trainer = LinearDDETrainer(
             dderom,
             lr_init=lr,
             lr_final=lr,
@@ -158,7 +158,7 @@ if __name__ == "__main__":
         dt = ts_train[1] - ts_train[0]
         dt = dt
         dt.to(device)
-        dderom = ODE_DMDROM(
+        dderom = ODELinearROM(
             dmd=dmd,
             in_size=train_data.shape[-1],
             out_size=train_data.shape[-1],
@@ -174,7 +174,7 @@ if __name__ == "__main__":
             sum(p.numel() for p in dderom.parameters() if p.requires_grad),
         )
 
-        trainer = DMDODETrainer(
+        trainer = LinearODETrainer(
             dderom,
             lr_init=lr,
             lr_final=lr,
@@ -223,7 +223,7 @@ if __name__ == "__main__":
     l = np.stack(l, axis=1)
 
     plt.subplot(1, 3, 1)
-    plt.imshow(l.real.T, label="DMD Rollout Prediction")
+    plt.imshow(l.real.T, label="Linear Rollout Prediction")
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 2)
     plt.imshow(train_data[rdn_idx].cpu().detach(), label="Truth")

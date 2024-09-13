@@ -9,6 +9,10 @@
 #SBATCH --error=out%j.err   # error file name (same as output here)
 set -x
 
+# Get the directory of the current script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+echo "Script dir: ${SCRIPT_DIR}"
+
 # These are default arguments for the experiments
 SEED=642
 MODES=2
@@ -22,11 +26,8 @@ LR=0.001
 
 # You must refer to which model you wish to train ode 
 # and dde for the imcomplete linear model
-MODEL=ode # dde,ode
+MODEL=dde # dde,ode
 
-# Get the directory of the current script
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
-echo "Script dir: ${SCRIPT_DIR}"
 
 python_filename="dde_linear.py"
 directory_name_py="${python_filename%.py}"

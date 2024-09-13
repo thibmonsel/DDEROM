@@ -11,8 +11,9 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from pydmd import DMD
 from torchdde import RK4
-from dde_closure_modelling.models.models import DDE_DMDROM_NS
-from trainer.dmd_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.models.models import ODELinearROMKol, DDELinearROMKol
+from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import LinearODETrainer
 from dde_closure_modelling.models import to_tensor
 from functorch.experimental import replace_all_batch_norm_modules_
 
@@ -115,7 +116,7 @@ if __name__ == "__main__":
     )
     hidden_channels = 32
     if args.model == "dde" :
-        dderom = DDE_DMDROM_NS(
+        dderom = DDELinearROMKol(
             delays=list_delays,
             A=A,
             hidden_channels=hidden_channels,
@@ -130,7 +131,7 @@ if __name__ == "__main__":
             sum(p.numel() for p in dderom.parameters() if p.requires_grad),
         )
 
-        trainer = DMDDDETrainer(
+        trainer = LinearDDETrainer(
             dderom,
             lr_init=lr,
             lr_final=lr / 100,
@@ -165,7 +166,7 @@ if __name__ == "__main__":
             json.dump([dic_data], file)
     
     if args.model == "ode" :
-        dderom = ODE_DMDROM_NS(
+        dderom = ODELinearROMKol(
             A=A,
             hidden_channels=hidden_channels,
             activation=nn.SiLU,    
@@ -179,7 +180,7 @@ if __name__ == "__main__":
             sum(p.numel() for p in dderom.parameters() if p.requires_grad),
         )
 
-        trainer = DMDODETrainer(
+        trainer = LinearODETrainer(
             dderom,
             lr_init=lr,
             lr_final=lr / 100,
@@ -221,7 +222,7 @@ if __name__ == "__main__":
     prediction = np.stack(prediction, axis=0)
 
     plt.subplot(1, 3, 1)
-    plt.imshow(prediction.real[0], label="DMD Rollout Prediction")
+    plt.imshow(prediction.real[0], label="Linear Rollout Prediction")
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 2)
     plt.imshow(train_data[rdn_idx, 0].cpu().detach(), label="Truth")
@@ -244,7 +245,7 @@ if __name__ == "__main__":
         init_ts_length=init_ts_length,
         max_epochs=max_epochs,
         validate_every=validate_every,
-        save_figure_every=25,
+        save_figure_every=1,
         patience=patience,
         discretize_then_optimize=False,
     )

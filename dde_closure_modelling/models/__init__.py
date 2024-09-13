@@ -13,7 +13,7 @@ from .models import (
     NODE as NODE,
     NDDE as NDDE,
     Unet2015 as Unet2015,
-    DDE_DMDROM_NS as DDE_DMDROM_NS,
-    ODE_DMDROM_NS as ODE_DMDROM_NS,
+    ODELinearROMKol as ODELinearROMKol,
+    DDELinearROMKol as DDELinearROMKol,
 )
 from .models import to_tensor as to_tensor

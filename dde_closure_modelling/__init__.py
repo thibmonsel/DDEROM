@@ -21,13 +21,13 @@ from .models import (
     NODE as NODE,
     NDDE as NDDE,
     Unet2015 as Unet2015,
-    DDE_DMDROM_NS as DDE_DMDROM_NS,
-    ODE_DMDROM_NS as ODE_DMDROM_NS,
+    DDELinearROMKol as DDELinearROMKol,
+    ODELinearROMKol as ODELinearROMKol,
 )
 from .models import to_tensor as to_tensor
 
 from .trainer import ODETrainer as ODETrainer
 from .trainer import DDETrainer as DDETrainer
 from .trainer import BaseTrainer as BaseTrainer
-from .trainer import DMDDDETrainer as DMDDDETrainer
-from .trainer import DMDODETrainer as DMDODETrainer
+from .trainer import LinearDDETrainer as LinearDDETrainer
+from .trainer import LinearODETrainer as LinearODETrainer

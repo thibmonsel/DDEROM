@@ -8,6 +8,10 @@
 #SBATCH --output=out%j.out
 #SBATCH --error=out%j.err
 
+# Get the directory of the current script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+echo "Script dir: ${SCRIPT_DIR}"
+
 # Default arguments for the experiments
 SEED=642
 DATASET=kolmogorov/grid_32 
@@ -16,11 +20,6 @@ DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
 PATIENCE=10
 INIT_TS_LENGTH=50
 LR=0.005
-
-
-# Get the directory of the current script
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
-echo "Script dir: ${SCRIPT_DIR}"
 
 # to launch CD ROM model with the imcomplete linear model
 python_filename="kol_cdrom_linear.py"

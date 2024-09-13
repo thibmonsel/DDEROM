@@ -12,7 +12,7 @@ from torchdde import Euler, odesolve_adjoint
 from dde_closure_modelling.trainer.base_trainer import BaseTrainer
 
 
-class DMDODETrainer(BaseTrainer):
+class LinearODETrainer(BaseTrainer):
     def __init__(
         self, model, lr_init, lr_final, saving_path, solver=Euler(), create_dir=True
     ):

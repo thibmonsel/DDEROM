@@ -9,7 +9,7 @@ from torch.utils.data import DataLoader
 from pydmd import DMD
 
 from cd_rom_public.cd_rom import training_assets
-from cd_rom_public.cd_rom.cdrom import DMDCDROMNS
+from cd_rom_public.cd_rom.cdrom import LinearCDROMKol
 from dde_closure_modelling.models import to_tensor
 
 import matplotlib
@@ -81,7 +81,7 @@ if __name__ == "__main__":
     rdn_idx = np.random.randint(0, train_data.shape[0])
 
     mem_channel_size, hidden_channels = 6, 32
-    cd_dmd_rom = DMDCDROMNS(
+    cd_dmd_rom = LinearCDROMKol(
         A,
         train_data.shape[1:],
         hidden_channels,
@@ -95,7 +95,7 @@ if __name__ == "__main__":
     cd_dmd_rom = cd_dmd_rom.to(device)
 
     print(
-        "CD_DMD_ROM params",
+        "LinearCDROMKol params",
         sum(p.numel() for p in cd_dmd_rom.parameters() if p.requires_grad),
     )
 
@@ -109,7 +109,7 @@ if __name__ == "__main__":
     l = np.stack(l, axis=0)
 
     plt.subplot(1, 3, 1)
-    plt.imshow(l.real[0], label="DMD Rollout Prediction")
+    plt.imshow(l.real[0], label="Linear Rollout Prediction")
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 2)
     plt.imshow(train_data[rdn_idx, 0].cpu().detach(), label="Truth")

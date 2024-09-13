@@ -103,7 +103,7 @@ class DDEROM(nn.Module):
         return ret
 
 
-class DDE_DMDROM(nn.Module):
+class DDELinearROM(nn.Module):
     def __init__(
         self,
         delays,
@@ -146,7 +146,7 @@ class DDE_DMDROM(nn.Module):
         return torch.einsum("ij,jb->bi", self.A, z.T)
 
 
-class ODE_DMDROM(nn.Module):
+class ODELinearROM(nn.Module):
     def __init__(
         self,
         dmd,
@@ -342,7 +342,7 @@ class Unet2015(nn.Module):
         )
 
 
-class DDE_DMDROM_NS(nn.Module):
+class DDELinearROMKol(nn.Module):
     def __init__(
         self,
         delays,
@@ -366,7 +366,7 @@ class DDE_DMDROM_NS(nn.Module):
         return torch.einsum("ij,jb->bi", self.A, self.flat(z).T).reshape(z.shape)
 
 
-class ODE_DMDROM_NS(nn.Module):
+class ODELinearROMKol(nn.Module):
     def __init__(
         self,
         A,

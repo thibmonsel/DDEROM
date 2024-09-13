@@ -8,6 +8,10 @@
 #SBATCH --output=out%j.out
 #SBATCH --error=out%j.err
 
+# Get the directory of the current script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+echo "Script dir: ${SCRIPT_DIR}"
+
 SEED=642
 DELAYS=1
 DATASET=kolmogorov/grid_32   
@@ -20,10 +24,6 @@ LR=0.005
 # You must refer which correction term you want to use ode or dde
 MODEL=ode # dde,ode
 
-
-# Get the directory of the current script
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
-echo "Script dir: ${SCRIPT_DIR}"
 
 # to launch the correction model with the imcomplete linear model
 python_filename="kol_dderom_linear.py"
@@ -51,7 +51,8 @@ python "${SCRIPT_DIR}/../${python_filename}" \
     --lr="${LR}" \
     --dataset="${DATASET}" \
     --delays="${DELAYS}" \
-    --data_saving_path="${DATA_SAVING_DIR}"
+    --data_saving_path="${DATA_SAVING_DIR}" \
+    --model="${MODEL}"
 
 # Move output files or handle local execution
 if [ -n "${SLURM_JOB_ID}" ]; then

@@ -10,7 +10,7 @@ from torch.utils.data import DataLoader
 from pydmd import DMD
 
 from cd_rom_public.cd_rom import training_assets
-from cd_rom_public.cd_rom.cdrom import DMDCDROM
+from cd_rom_public.cd_rom.cdrom import LinearCDROM
 from dde_closure_modelling.models import to_tensor
 
 if __name__ == "__main__":
@@ -63,7 +63,7 @@ if __name__ == "__main__":
     test_data = to_tensor(test_data).to(device)
 
     rdn_idx = np.random.randint(0, train_data.shape[0])
-    cd_dmd_rom = DMDCDROM(
+    cd_dmd_rom = LinearCDROM(
         dt,
         train_data.shape[-1],
         dmd,
@@ -77,21 +77,21 @@ if __name__ == "__main__":
     cd_dmd_rom = cd_dmd_rom.to(device)
 
     print(
-        "CD_DMD_ROM params",
+        "LinearCDROM params",
         sum(p.numel() for p in cd_dmd_rom.parameters() if p.requires_grad),
     )
 
     ##### plotting training data #####
-    l = []
+    prediction = []
     X0 = train_data[rdn_idx, 0].cpu().detach().numpy()
     for t in ts_train:
         new_X0 = dmd.predict(X0)
-        l.append(new_X0)
+        prediction.append(new_X0)
         X0 = new_X0
-    l = np.stack(l, axis=1)
+    prediction = np.stack(prediction, axis=1)
 
     plt.subplot(1, 3, 1)
-    plt.imshow(l.real.T, label="DMD Rollout Prediction")
+    plt.imshow(l.real.T, label="Linear Rollout Prediction")
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 2)
     plt.imshow(train_data[rdn_idx].cpu().detach(), label="Truth")
@@ -129,7 +129,7 @@ if __name__ == "__main__":
         test_data, ts_test.shape[0], n_warmup
     )
     test_loader = DataLoader(test_dataset, batch_size=batch_size)
-    l = training_assets.evaluate_plot_prediction_dmd(
+    l = training_assets.evaluate_plot_prediction_linear(
         test_loader,
         cd_dmd_rom,
         dt,

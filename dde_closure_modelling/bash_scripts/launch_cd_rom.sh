@@ -15,7 +15,6 @@ echo "Script dir: $SCRIPT_DIR"
 SEED=642
 PATIENCE=50
 INIT_TS_LENGTH=40
-DELAYS=1
 DATASET=ks_rom
 now=$(date +"%m_%d_%Y_%H:%M:%S")
 DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
@@ -23,10 +22,17 @@ DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
 #You must change these arguments depending on the number of modes 
 # chosen for POD Garlerkin ROM KS 
 
-MODES=4 # 4, 8, 10
-LR=0.001 # 4 modes
-# LR=0.01 # 8 modes
-# LR=0.0005 # 10 modes
+# 4 modes
+MODES=4 
+LR=0.001 
+
+# 8 modes
+# MODES=8
+# LR=0.01 
+
+# 10 modes
+# MODES=10
+# LR=0.0005 
 
 # Get the directory of the current script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
@@ -56,7 +62,9 @@ python "${SCRIPT_DIR}/../${python_filename}" \
     --patience="${PATIENCE}" \
     --lr="${LR}" \
     --dataset="${DATASET}" \
-    --data_saving_path="${DATA_SAVING_DIR}"
+    --data_saving_path="${DATA_SAVING_DIR}" \
+    --n_modes="${MODES}" 
+
 
 # Move output files or handle local execution
 if [ -n "${SLURM_JOB_ID}" ]; then

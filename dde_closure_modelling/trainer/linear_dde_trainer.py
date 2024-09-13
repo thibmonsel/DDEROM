@@ -13,7 +13,7 @@ from torchdde import DDESolver, Euler, TorchLinearInterpolator, ddesolve_adjoint
 from dde_closure_modelling.trainer.base_trainer import BaseTrainer
 
 
-class DMDDDETrainer(BaseTrainer):
+class LinearDDETrainer(BaseTrainer):
     def __init__(
         self, model, lr_init, lr_final, saving_path, solver=Euler(), create_dir=True
     ):

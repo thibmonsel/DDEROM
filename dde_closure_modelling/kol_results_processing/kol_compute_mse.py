@@ -5,8 +5,8 @@ from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 
 from functorch.experimental import replace_all_batch_norm_modules_
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
 from torchdde import RK4
 import warnings

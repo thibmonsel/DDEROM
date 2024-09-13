@@ -9,8 +9,8 @@ import torch.nn as nn
 from torchdde import RK4
 from dde_closure_modelling.models import to_tensor
 
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM
 import warnings
 import argparse

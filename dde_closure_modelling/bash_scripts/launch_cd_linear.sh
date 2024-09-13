@@ -8,8 +8,12 @@
 #SBATCH --output=out%j.out
 #SBATCH --error=out%j.err
 
-# These are default arguments for the experiments
 
+# Get the directory of the current script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+echo "Script dir: ${SCRIPT_DIR}"
+
+# These are default arguments for the experiments
 SEED=642
 MODES=2
 DELAYS=1
@@ -19,10 +23,6 @@ DATA_SAVING_DIR="${SCRIPT_DIR}/../../dataset_folder"
 PATIENCE=30
 INIT_TS_LENGTH=20
 LR=0.001
-
-# Get the directory of the current script
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
-echo "Script dir: ${SCRIPT_DIR}"
 
 python_filename="cd_linear.py"
 directory_name_py="${python_filename%.py}"

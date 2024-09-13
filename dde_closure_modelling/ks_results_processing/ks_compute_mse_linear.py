@@ -8,8 +8,8 @@ from cd_rom_public.cd_rom.cdrom import DMDCDROM
 from cd_rom_public.cd_rom import training_assets
 
 from torchdde import RK4
-from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
+from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM
 import pandas as pd
 import warnings

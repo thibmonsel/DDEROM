@@ -72,7 +72,7 @@ where `DATASET_SAVE_DIR` needs to be specified.
 To launch an experiment run from the repository's root : 
 
 ```bash 
-bash dde_closure_modelling/bash_scripts/YOURSCRIPT.sh EXP_PATH
+bash dde_closure_modelling/bash_scripts/LAUNCHED_FILE.sh EXP_PATH
 ```
 
 For all runs, training meta data (i.e training curves, visualization, etc...) will be saved by default in the directory `./meta_data/EXP_PATH/LAUNCHED_FILE/DATESTAMP` where `DATESTAMP` is the time the file was launched (an example can be `meta_data/this_is_a_test/cd_rom/09_06_2024_11:09:50`).
@@ -97,13 +97,13 @@ bash dde_closure_modelling/bash_scripts/launch_dde_rom.sh
 
 The user will have to modify `$MODES`, `$LR` and `$MODEL` bash variables inside the script to change the number of modes and the closure model.
 
-- 1c) To run the KS System with the imcomplete linear model with a CD ROM like correction term, execute : 
+- 1c) To run the KS System with the incomplete linear model with a CD ROM like correction term, execute : 
 
 ```bash
 bash dde_closure_modelling/bash_scripts/launch_cd_linear.sh
 ```
 
-- 1d) To run the KS System with the imcomplete linear model with a ODE/DDE correction term, execute : 
+- 1d) To run the KS System with the incomplete linear model with a ODE/DDE correction term, execute : 
 
 ```bash
 bash dde_closure_modelling/bash_scripts/launch_dde_linear.sh
@@ -111,13 +111,13 @@ bash dde_closure_modelling/bash_scripts/launch_dde_linear.sh
 
 The user will have to modify `$MODEL` bash variable inside the script to change the type of closure model used.
 
-- 2a) To run the Kolmogorov flow experiments with the imcomplete linear model with a CD ROM like correction term, execute : 
+- 2a) To run the Kolmogorov flow experiments with the incomplete linear model with a CD ROM like correction term, execute : 
 
 ```bash
 bash dde_closure_modelling/bash_scripts/launch_kol_flow_cd_linear.sh
 ```
 
-- 2b) To run the Kolmogorov flow experiments with the imcomplete linear model with a ODE/DDE correction term, execute : 
+- 2b) To run the Kolmogorov flow experiments with the incomplete linear model with a ODE/DDE correction term, execute : 
 
 
 ```bash

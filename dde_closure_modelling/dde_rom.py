@@ -232,8 +232,9 @@ if __name__ == "__main__":
         init_ts_length=init_ts_length,
         max_epochs=max_epochs,
         validate_every=validate_every,
-        save_figure_every=200,
+        save_figure_every=1,
         patience=patience,
+        discretize_then_optimize=True
     )
 
     loss_func = nn.MSELoss()
