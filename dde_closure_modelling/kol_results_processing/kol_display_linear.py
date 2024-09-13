@@ -143,7 +143,7 @@ if __name__ == "__main__":
             new_X0 = dmd.predict(X0)
             prediction.append(new_X0.reshape(test_data[rdn_idx, delay_idx].shape))
             X0 = new_X0
-        dmd_pred = np.stack(prediction, axis=0).real.squeeze(1)
+        linear_model_pred = np.stack(prediction, axis=0).real.squeeze(1)
 
         trainer = LinearDDETrainer(
             dderom,
@@ -157,7 +157,7 @@ if __name__ == "__main__":
         dderom.eval()
 
         ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
-            ts_test, test_data, ts_test.shape[0], False
+            ts_test, test_data, ts_test.shape[0], True
         )
 
         ode_trainer = LinearODETrainer(
@@ -206,7 +206,7 @@ if __name__ == "__main__":
             img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], cmap=my_cmap)
             plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
 
-            img2 = axes[1, i].imshow(dmd_pred[idx], cmap=my_cmap)
+            img2 = axes[1, i].imshow(linear_model_pred[idx], cmap=my_cmap)
             plt.colorbar(img2, ax=axes[1, i], orientation="horizontal")
 
             img3 = axes[2, i].imshow(
@@ -245,7 +245,7 @@ if __name__ == "__main__":
             plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
 
             img2 = axes[1, i].imshow(
-                (torch.tensor(dmd_pred[idx]) - dderom_pred[rdn_idx, idx])
+                (torch.tensor(linear_model_pred[idx]) - dderom_pred[rdn_idx, idx])
                 .abs()
                 .detach()
                 .numpy(),

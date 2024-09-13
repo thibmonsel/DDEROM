@@ -67,7 +67,7 @@ if __name__ == "__main__":
     )
     A = A.real.to(device)
     print("Computed Linear Operator...")
-    
+
     mem_channel_size, hidden_channels = 6, 32
     n_warmup = 10
 
@@ -110,7 +110,7 @@ if __name__ == "__main__":
             dderom.eval()
 
             ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
-                ts_test, test_data, ts_test.shape[0], False
+                ts_test, test_data, ts_test.shape[0], True
             )
             dde_rom_testloss.append(loss_fn(dderom_pred, dderom_gt).item())
 
@@ -148,7 +148,7 @@ if __name__ == "__main__":
             oderom.eval()
 
             ts_aux, oderom_pred, oderom_gt = trainer.evaluate(
-                ts_test, test_data, ts_test.shape[0], False
+                ts_test, test_data, ts_test.shape[0], True
             )
             ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
 
