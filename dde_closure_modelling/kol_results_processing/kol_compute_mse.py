@@ -74,7 +74,7 @@ if __name__ == "__main__":
 
     dde_rom_testloss = []
     for sub_path in args.saved_dderom_path:
-        sub_fold = os.listdir(sub_path + "/ns_dderom_dmd")
+        sub_fold = os.listdir(sub_path + "/kol_dderom_linear")
         for sub in sub_fold:
             list_delays = torch.ones((args.delays,))
             dderom = DDELinearROMKol(
@@ -88,7 +88,7 @@ if __name__ == "__main__":
             dderom.load_state_dict(
                 torch.load(
                     sub_path
-                    + "/ns_dderom_dmd/"
+                    + "/kol_dderom_linear/"
                     + sub
                     + "/dde/saved_data/best_model.pt",
                     map_location=torch.device("cpu"),
@@ -114,7 +114,7 @@ if __name__ == "__main__":
 
     ode_rom_testloss = []
     for sub_path in args.saved_oderom_path:
-        sub_fold = os.listdir(sub_path + "/ns_dderom_dmd")
+        sub_fold = os.listdir(sub_path + "/kol_dderom_linear")
         for sub in sub_fold:
             dderom = ODELinearROMKol(
                 A=A,
@@ -126,7 +126,7 @@ if __name__ == "__main__":
             dderom.load_state_dict(
                 torch.load(
                     sub_path
-                    + "/ns_dderom_dmd/"
+                    + "/kol_dderom_linear/"
                     + sub
                     + "/ode/saved_data/best_model.pt",
                     map_location=torch.device("cpu"),

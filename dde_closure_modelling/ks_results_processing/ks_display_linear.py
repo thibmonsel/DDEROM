@@ -77,8 +77,8 @@ if __name__ == "__main__":
     random.shuffle(saved_dderom_path)
     random.shuffle(saved_cdrom_path)
 
-    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dmd_rom")
-    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cd_dmd_rom")
+    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_linear")
+    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cd_linear")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_cdrom)
 
@@ -97,7 +97,7 @@ if __name__ == "__main__":
         activation=activation,
     )
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dmd_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(saved_dderom_path[0] + "/dde_linear/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -118,7 +118,7 @@ if __name__ == "__main__":
 
     idx = np.random.randint(0, len(sub_fold_cdrom))
 
-    data_load = torch.load(saved_cdrom_path[0] + "/cd_dmd_rom/" + sub_fold_cdrom[0] + "/best_model.trch",
+    data_load = torch.load(saved_cdrom_path[0] + "/cd_linear/" + sub_fold_cdrom[0] + "/best_model.trch",
         map_location=torch.device("cpu"),
     )
     cd_dmd_rom.load_state_dict(data_load["model_state"])

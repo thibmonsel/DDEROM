@@ -86,10 +86,10 @@ if __name__ == "__main__":
 
     idx = np.random.randint(0, len(args.saved_dderom_path))
     dderom_path = [
-        os.path.join(args.saved_dderom_path[idx] + "/ns_dderom_dmd/", o)
-        for o in os.listdir(args.saved_dderom_path[idx] + "/ns_dderom_dmd/")
+        os.path.join(args.saved_dderom_path[idx] + "/kol_dderom_linear/", o)
+        for o in os.listdir(args.saved_dderom_path[idx] + "/kol_dderom_linear/")
         if os.path.isdir(
-            os.path.join(args.saved_dderom_path[idx] + "/ns_dderom_dmd/", o)
+            os.path.join(args.saved_dderom_path[idx] + "/kol_dderom_linear/", o)
         )
     ]
     random.shuffle(dderom_path)
@@ -111,10 +111,10 @@ if __name__ == "__main__":
     ode_rom = ode_rom.to(device)
 
     ode_dmd_path = [
-        os.path.join(args.saved_oderom_path[idx] + "/ns_dderom_dmd/", o)
-        for o in os.listdir(args.saved_oderom_path[idx] + "/ns_dderom_dmd/")
+        os.path.join(args.saved_oderom_path[idx] + "/kol_dderom_linear/", o)
+        for o in os.listdir(args.saved_oderom_path[idx] + "/kol_dderom_linear/")
         if os.path.isdir(
-            os.path.join(args.saved_oderom_path[idx] + "/ns_dderom_dmd/", o)
+            os.path.join(args.saved_oderom_path[idx] + "/kol_dderom_linear/", o)
         )
     ]
     random.shuffle(ode_dmd_path)

@@ -68,8 +68,8 @@ if __name__ == "__main__":
     random.shuffle(saved_dderom_path)
     random.shuffle(saved_oderom_path)
 
-    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dmd_rom")
-    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dmd_rom")
+    sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_linear")
+    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dde_linear")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 
@@ -88,7 +88,7 @@ if __name__ == "__main__":
         activation=activation,
     )
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dmd_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(saved_dderom_path[0] + "/dde_linear/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -106,7 +106,7 @@ if __name__ == "__main__":
     )
 
     ode_dmd_rom.load_state_dict(
-        torch.load(saved_oderom_path[0] + "/dmd_rom/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
+        torch.load(saved_oderom_path[0] + "/dde_linear/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )

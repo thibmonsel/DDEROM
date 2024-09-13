@@ -69,10 +69,10 @@ if __name__ == "__main__":
     n_warmup = 30
     cd_rom_testloss = []
     for sub_path in args.saved_cdrom_path:
-        sub_fold = os.listdir(sub_path + "/cd_dmd_rom/")
+        sub_fold = os.listdir(sub_path + "/cd_linear/")
         for sub in sub_fold:
             data = torch.load(
-                sub_path + "/cd_dmd_rom/" + sub + "/best_model.trch",
+                sub_path + "/cd_linear/" + sub + "/best_model.trch",
                 map_location=torch.device("cpu"),
             )
 
@@ -113,7 +113,7 @@ if __name__ == "__main__":
 
     dde_rom_testloss = []
     for sub_path in args.saved_dderom_path:
-        sub_fold = os.listdir(sub_path + "/dmd_rom")
+        sub_fold = os.listdir(sub_path + "/dde_linear")
         for sub in sub_fold:
             list_delays = torch.ones((1,))
             width, depth, activation = 86, 4, torch.nn.SiLU
@@ -131,7 +131,7 @@ if __name__ == "__main__":
             dderom.load_state_dict(
                 torch.load(
                     sub_path
-                    + "/dmd_rom/"
+                    + "/dde_linear/"
                     + sub
                     + "/dde/saved_data/best_model.pt",
                     map_location=torch.device("cpu"),
@@ -159,7 +159,7 @@ if __name__ == "__main__":
 
     ode_rom_testloss = []
     for sub_path in args.saved_oderom_path:
-        sub_fold = os.listdir(sub_path + "/dmd_rom")
+        sub_fold = os.listdir(sub_path + "/dde_linear")
         for sub in sub_fold:
             width, depth, activation = 86, 4, torch.nn.SiLU
             oderom = ODELinearROM(
@@ -175,7 +175,7 @@ if __name__ == "__main__":
             oderom.load_state_dict(
                 torch.load(
                     sub_path
-                    + "/dmd_rom/"
+                    + "/dde_linear/"
                     + sub
                     + "/ode/saved_data/last_model.pt",
                     map_location=torch.device("cpu"),
