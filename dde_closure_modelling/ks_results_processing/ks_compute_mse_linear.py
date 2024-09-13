@@ -4,13 +4,13 @@ import numpy as np
 import torch
 from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
-from cd_rom_public.cd_rom.cdrom import DMDCDROM
+from cd_rom_public.cd_rom.cdrom import LinearCDROM
 from cd_rom_public.cd_rom import training_assets
 
 from torchdde import RK4
-from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
-from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM
+from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import LinearODETrainer
+from dde_closure_modelling.models.models import DDELinearROM, ODELinearROM
 import pandas as pd
 import warnings
 import argparse
@@ -76,7 +76,7 @@ if __name__ == "__main__":
                 map_location=torch.device("cpu"),
             )
 
-            cd_dmd_rom = DMDCDROM(
+            cd_dmd_rom = LinearCDROM(
                 dt,
                 train_data.shape[-1],
                 dmd,
@@ -117,7 +117,7 @@ if __name__ == "__main__":
         for sub in sub_fold:
             list_delays = torch.ones((1,))
             width, depth, activation = 86, 4, torch.nn.SiLU
-            dderom = DDE_DMDROM(
+            dderom = DDELinearROM(
                 delays=list_delays,
                 dmd=dmd,
                 in_size=test_data.shape[-1],
@@ -139,7 +139,7 @@ if __name__ == "__main__":
             )
             dderom = dderom.to(device)
 
-            trainer = DMDDDETrainer(
+            trainer = LinearDDETrainer(
                 dderom,
                 lr_init=1,
                 lr_final=1 / 100,
@@ -162,7 +162,7 @@ if __name__ == "__main__":
         sub_fold = os.listdir(sub_path + "/dmd_rom")
         for sub in sub_fold:
             width, depth, activation = 86, 4, torch.nn.SiLU
-            oderom = ODE_DMDROM(
+            oderom = ODELinearROM(
                 dmd=dmd,
                 in_size=test_data.shape[-1],
                 out_size=test_data.shape[-1],
@@ -183,7 +183,7 @@ if __name__ == "__main__":
             )
             oderom = oderom.to(device)
 
-            trainer = DMDODETrainer(
+            trainer = LinearODETrainer(
                 oderom,
                 lr_init=1,
                 lr_final=1 / 100,

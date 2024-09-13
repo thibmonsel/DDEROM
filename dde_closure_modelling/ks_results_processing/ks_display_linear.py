@@ -13,10 +13,10 @@ from torchdde import RK4
 from pydmd import DMD
 
 from cd_rom_public.cd_rom import training_assets
-from cd_rom_public.cd_rom.cdrom import DMDCDROM
+from cd_rom_public.cd_rom.cdrom import LinearCDROM
 from dde_closure_modelling.models import to_tensor
-from dde_closure_modelling.models.models import DDE_DMDROM
-from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
+from dde_closure_modelling.models.models import DDELinearROM
+from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
 
 
 if __name__ == "__main__":
@@ -86,7 +86,7 @@ if __name__ == "__main__":
     list_delays = torch.ones((args.delays,))
     width, depth, activation = 86, 4, nn.SiLU
 
-    dderom = DDE_DMDROM(
+    dderom = DDELinearROM(
         delays=list_delays,
         dmd=dmd,
         in_size=train_data.shape[-1],
@@ -103,9 +103,9 @@ if __name__ == "__main__":
     )
     dderom = dderom.to(device)
 
-    ### loading DMDCDROM ###
+    ### loading LinearCDROM ###
     n_warmup = 30
-    cd_dmd_rom = DMDCDROM(
+    cd_dmd_rom = LinearCDROM(
         dt,
         train_data.shape[-1],
         dmd,
@@ -152,9 +152,9 @@ if __name__ == "__main__":
             prediction.append(new_X0)
             X0 = new_X0
         prediction = np.stack(prediction, axis=1)
-        dmd_pred = prediction.real.T
+        linear_model_pred = prediction.real.T
 
-        trainer = DMDDDETrainer(
+        trainer = LinearDDETrainer(
             dderom,
             lr_init=1,
             lr_final=1 / 100,
@@ -175,7 +175,7 @@ if __name__ == "__main__":
         maxi, mini = min(np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
         colormap = plt.set_cmap("Spectral")
         plt.figure(figsize=(35, 25))
-        plt.suptitle("DMD predictions")
+        plt.suptitle("Linear model predictions")
         plt.subplot(2, 5, 1)
         plt.title("Ground Truth")
         plt.imshow(dderom_gt[rdn_idx], extent=[0, 22, ts_aux[-1], ts_aux[0]])
@@ -188,12 +188,12 @@ if __name__ == "__main__":
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 3)
         plt.title("ROM")
-        plt.imshow(dmd_pred, extent=[0, 22, ts_aux[-1], ts_aux[0]])
+        plt.imshow(linear_model_pred, extent=[0, 22, ts_aux[-1], ts_aux[0]])
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 4)
         plt.title("Diff ROM & Truth")
         plt.imshow(
-            np.abs(dderom_gt[rdn_idx] - dmd_pred[: dderom_gt.shape[1]]),
+            np.abs(dderom_gt[rdn_idx] - linear_model_pred[: dderom_gt.shape[1]]),
             extent=[0, 22, ts_aux[-1], ts_aux[0]],
         )
         plt.colorbar(location="bottom")
@@ -214,7 +214,7 @@ if __name__ == "__main__":
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 8)
         plt.title("ROM ")
-        plt.imshow(dmd_pred, extent=[0, 22, ts_test[-1], ts_test[0]])
+        plt.imshow(linear_model_pred, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 9)
         plt.title("Diff ROM & Truth")
@@ -227,5 +227,5 @@ if __name__ == "__main__":
         plt.title("Diff CD-ROM & Truth")
         plt.imshow(diff2, vmin=mini, vmax=maxi, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
-        plt.savefig(args.output_path + f"/ks_cd_and_dde_dmd_predictions_{i}.png")
+        plt.savefig(args.output_path + f"/ks_cd_and_dde_linear_predictions_{i}.png")
         plt.close()
