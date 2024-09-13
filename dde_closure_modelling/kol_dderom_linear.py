@@ -233,7 +233,7 @@ if __name__ == "__main__":
         label="diff",
     )
     plt.colorbar(orientation="horizontal")
-    plt.savefig(default_dir + "/dde/training_data.png", bbox_inches="tight", dpi=100)
+    plt.savefig(default_dir + "/" + str(args.model) + "/training_data.png", bbox_inches="tight", dpi=100)
     plt.close()
 
     dderom.train()
@@ -258,7 +258,7 @@ if __name__ == "__main__":
         loss_test.append(loss_func(ret, ys).cpu().detach().item())
 
     torch.save(
-        torch.tensor(np.mean(loss_test)), default_dir + "/dde/saved_data/test_loss.pt"
+        torch.tensor(np.mean(loss_test)), default_dir +  "/" + str(args.model) + "/saved_data/test_loss.pt"
     )
     k = np.random.randint(0, ys.shape[0])
     j = torch.randint(high=ys.shape[1], size=())

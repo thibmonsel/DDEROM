@@ -5,9 +5,9 @@ from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 
 from functorch.experimental import replace_all_batch_norm_modules_
-from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
-from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
+from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import LinearODETrainer
+from dde_closure_modelling.models.models import ODELinearROMKol, DDELinearROMKol
 from torchdde import RK4
 import warnings
 import pandas as pd
@@ -77,7 +77,7 @@ if __name__ == "__main__":
         sub_fold = os.listdir(sub_path + "/ns_dderom_dmd")
         for sub in sub_fold:
             list_delays = torch.ones((args.delays,))
-            dderom = DDE_DMDROM_NS(
+            dderom = DDELinearROMKol(
                 delays=list_delays,
                 A=A,
                 hidden_channels=hidden_channels,
@@ -96,7 +96,7 @@ if __name__ == "__main__":
             )
             dderom = dderom.to(device)
 
-            trainer = DMDDDETrainer(
+            trainer = LinearDDETrainer(
                 dderom,
                 lr_init=1,
                 lr_final=1 / 100,
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     for sub_path in args.saved_oderom_path:
         sub_fold = os.listdir(sub_path + "/ns_dderom_dmd")
         for sub in sub_fold:
-            dderom = ODE_DMDROM_NS(
+            dderom = ODELinearROMKol(
                 A=A,
                 hidden_channels=hidden_channels,
                 activation=nn.SiLU,
@@ -134,7 +134,7 @@ if __name__ == "__main__":
             )
             oderom = dderom.to(device)
 
-            trainer = DMDODETrainer(
+            trainer = LinearODETrainer(
                 oderom,
                 lr_init=1,
                 lr_final=1 / 100,

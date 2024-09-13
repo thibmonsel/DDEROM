@@ -5,9 +5,9 @@ import torch
 from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 from torchdde import RK4
-from dde_closure_modelling.trainer.linear_dde_trainer import DMDDDETrainer
-from dde_closure_modelling.trainer.linear_ode_trainer import DMDODETrainer
-from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
+from dde_closure_modelling.models.models import ODELinearROMKol, DDELinearROMKol
+from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
+from dde_closure_modelling.trainer.linear_ode_trainer import LinearODETrainer
 import random
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -76,7 +76,7 @@ if __name__ == "__main__":
     ts_test = to_tensor(ts_train).to(device)
 
     list_delays = torch.ones((args.delays,))
-    dderom = DDE_DMDROM_NS(
+    dderom = DDELinearROMKol(
         delays=list_delays,
         A=A,
         hidden_channels=hidden_channels,
@@ -100,28 +100,28 @@ if __name__ == "__main__":
             map_location=torch.device("cpu"),
         )
     )
-    ### loading ODE DMD ROM ###
-    ode_dmd_rom = ODE_DMDROM_NS(
+    ### loading ODE ROM ###
+    ode_rom = ODELinearROMKol(
         A=A,
         hidden_channels=hidden_channels,
         activation=nn.SiLU,
     )
-    replace_all_batch_norm_modules_(ode_dmd_rom)
+    replace_all_batch_norm_modules_(ode_rom)
 
-    ode_dmd_rom = ode_dmd_rom.to(device)
+    ode_rom = ode_rom.to(device)
 
-    ode_dmd_rom_path = [
+    ode_dmd_path = [
         os.path.join(args.saved_oderom_path[idx] + "/ns_dderom_dmd/", o)
         for o in os.listdir(args.saved_oderom_path[idx] + "/ns_dderom_dmd/")
         if os.path.isdir(
             os.path.join(args.saved_oderom_path[idx] + "/ns_dderom_dmd/", o)
         )
     ]
-    random.shuffle(ode_dmd_rom_path)
+    random.shuffle(ode_dmd_path)
 
-    ode_dmd_rom.load_state_dict(
+    ode_rom.load_state_dict(
         torch.load(
-            ode_dmd_rom_path[0] + "/ode/saved_data/last_model.pt",
+            ode_dmd_path[0] + "/ode/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -144,7 +144,7 @@ if __name__ == "__main__":
             X0 = new_X0
         dmd_pred = np.stack(prediction, axis=0).real.squeeze(1)
 
-        trainer = DMDDDETrainer(
+        trainer = LinearDDETrainer(
             dderom,
             lr_init=1,
             lr_final=1 / 100,
@@ -159,8 +159,8 @@ if __name__ == "__main__":
             ts_test, test_data, ts_test.shape[0], False
         )
 
-        ode_trainer = DMDODETrainer(
-            ode_dmd_rom,
+        ode_trainer = LinearODETrainer(
+            ode_rom,
             lr_init=1,
             lr_final=1 / 100,
             saving_path=".",
@@ -168,7 +168,7 @@ if __name__ == "__main__":
             create_dir=False,
         )
 
-        ode_dmd_rom.eval()
+        ode_rom.eval()
 
         ts_aux, oderom_pred, oderom_gt = ode_trainer.evaluate(
             ts_test[delay_idx - 1 :],
