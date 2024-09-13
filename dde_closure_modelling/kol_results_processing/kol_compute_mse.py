@@ -66,6 +66,8 @@ if __name__ == "__main__":
         ]
     )
     A = A.real.to(device)
+    print("Computed Linear Operator...")
+    
     mem_channel_size, hidden_channels = 6, 32
     n_warmup = 10
 

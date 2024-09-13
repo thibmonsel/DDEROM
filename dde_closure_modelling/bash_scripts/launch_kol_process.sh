@@ -29,6 +29,7 @@ python "${SCRIPT_DIR}/../kol_results_processing/kol_compute_mse.py" \
     --dataset="${DATASET}" \
     --delays="${DELAYS}"
 
+echo "Finished computiing MSE"
 
 python "${SCRIPT_DIR}/../kol_results_processing/kol_display_linear.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
