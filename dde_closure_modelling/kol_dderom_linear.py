@@ -247,7 +247,7 @@ if __name__ == "__main__":
         validate_every=validate_every,
         save_figure_every=1,
         patience=patience,
-        discretize_then_optimize=False,
+        discretize_then_optimize=True,
     )
 
     loss_func = nn.MSELoss()
