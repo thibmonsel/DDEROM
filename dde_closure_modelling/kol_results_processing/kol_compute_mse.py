@@ -57,7 +57,7 @@ if __name__ == "__main__":
     dt = ts_train[1] - ts_train[0]
     X = train_data[:, :-1].reshape(-1, test_data.shape[-1] ** 2).T
     Y = train_data[:, 1:].reshape(-1, test_data.shape[-1] ** 2).T
-    dmd = DMD(svd_rank=64).fit(X, Y)
+    dmd = DMD(svd_rank=64, forward_backward=True).fit(X, Y)
     A = torch.linalg.multi_dot(
         [
             to_tensor(dmd.modes),
