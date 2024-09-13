@@ -140,7 +140,7 @@ if __name__ == "__main__":
         tr_dataset,
         val_dataset,
         batch_size=batch_size,
-        validate_every=25,
+        validate_every=1,
         patience=args.patience,
         derivative_loss=False,
     )
