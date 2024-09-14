@@ -12,11 +12,15 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"
 
-SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/dmd_rom_lr_001_patience_30_init_20"
-SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/dmd_rom_lr_001_patience_30_init_20_ode"
-SAVED_CDROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/dmd_rom_lr_001_patience_30_init_20"
+# SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/dmd_rom_lr_001_patience_30_init_20"
+# SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/dmd_rom_lr_001_patience_30_init_20_ode"
+# SAVED_CDROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/dmd_rom_lr_001_patience_30_init_20"
 
-DATASET_SAVE_DIR="${SCRIPT_DIR}/../../../data" #"${SCRIPT_DIR}/../../dataset_folder"
+SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../meta_data"
+SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../meta_data"
+SAVED_CDROM_PATH="${SCRIPT_DIR}/../../meta_data"
+
+DATASET_SAVE_DIR="${SCRIPT_DIR}/../../dataset_folder"
 OUTPUT_PATH="${SCRIPT_DIR}/../../images"
 DATASET="ks_rom"
 DELAYS="1"

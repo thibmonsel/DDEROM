@@ -16,6 +16,14 @@ import warnings
 import argparse
 import matplotlib
 
+def filter_directories(directories, subdirectory_name):
+    filtered_dirs = []
+    for dir in directories :
+        if os.path.isdir(dir + "/" + subdirectory_name):
+            filtered_dirs.append(dir)
+    return filtered_dirs
+
+
 if __name__ == "__main__":
     matplotlib.use("Agg")
     warnings.filterwarnings("ignore")
@@ -73,7 +81,10 @@ if __name__ == "__main__":
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 
-    idx = np.random.randint(0, len(sub_fold_dderom))
+    sub_fold_dderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_dderom], "dde")]
+    sub_fold_oderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_oderom], "ode")]
+
+    idx = np.random.randint(0, len(sub_fold_dderom)) if len(sub_fold_dderom) > 1 else 0
     list_delays = torch.ones((args.delays,))
     width, depth, activation = 86, 4, nn.SiLU
 

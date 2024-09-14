@@ -19,6 +19,12 @@ import argparse
 import matplotlib
 import warnings
 
+def filter_directories(directories, subdirectory_name):
+    filtered_dirs = []
+    for dir in directories :
+        if os.path.isdir(dir + "/" + subdirectory_name):
+            filtered_dirs.append(dir)
+    return filtered_dirs
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -68,9 +74,11 @@ if __name__ == "__main__":
     random.shuffle(saved_cdrom_path)
 
     sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
-    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cdrom")
+    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cd_rom")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_cdrom)
+    
+    sub_fold_dderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_dderom], "dde")]
 
     pod_path = saved_dderom_path[0] + "/dde_rom/" + sub_fold_dderom[0] + "/dde/saved_data/"
     V = rom.PODBasis(path=pod_path)
@@ -82,12 +90,12 @@ if __name__ == "__main__":
 
     idx = np.random.randint(0, len(sub_fold_cdrom))
 
-    data_load = torch.load(saved_cdrom_path[0] + "/cdrom/" + sub_fold_cdrom[0] + "/best_model.trch",
+    data_load = torch.load(saved_cdrom_path[0] + "/cd_rom/" + sub_fold_cdrom[0] + "/best_model.trch",
         map_location=torch.device("cpu"),
     )
     print(
         "cdrom path load : ",
-        saved_cdrom_path[0] + "/cdrom/" + sub_fold_cdrom[0] + "/best_model.trch",
+        saved_cdrom_path[0] + "/cd_rom/" + sub_fold_cdrom[0] + "/best_model.trch",
     )
 
     mem_size = 40

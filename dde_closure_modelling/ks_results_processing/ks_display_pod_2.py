@@ -19,6 +19,22 @@ from dde_closure_modelling.models.pod_basis import PODBasis
 from dde_closure_modelling.trainer.dde_trainer import DDETrainer
 from dde_closure_modelling.trainer.ode_trainer import ODETrainer
 
+def filter_directories(directories, subdirectory_name):
+    filtered_dirs = []
+    for dir in directories :
+        if os.path.isdir(dir + "/" + subdirectory_name):
+            filtered_dirs.append(dir)
+    return filtered_dirs
+
+def filter_directories(directories, subdirectory_name):
+    filtered_dirs = []
+    
+    for directory in directories:
+        subdirectory_path = os.path.join(directory, subdirectory_name)
+        if os.path.isdir(subdirectory_path):
+            filtered_dirs.append(directory)
+    
+    return filtered_dirs
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -69,6 +85,10 @@ if __name__ == "__main__":
 
     sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
     sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dde_rom")
+
+    sub_fold_dderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_dderom], "dde")]
+    sub_fold_oderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_oderom], "ode")]
+
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 

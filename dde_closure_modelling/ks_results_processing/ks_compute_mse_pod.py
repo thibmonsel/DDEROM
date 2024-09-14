@@ -16,6 +16,9 @@ from dde_closure_modelling.trainer.ode_trainer import ODETrainer
 import argparse
 import matplotlib
 
+def has_subdirectory(path, sub_directory_name):
+    subdirectory_path = os.path.join(path, sub_directory_name)
+    return os.path.isdir(subdirectory_path)
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -83,10 +86,10 @@ if __name__ == "__main__":
     print(f"cd rom data shape {a_test_data.shape[1] - n_warmup}, warmup {n_warmup}")
     cd_rom_testloss = []
     for sub_path in args.saved_cdrom_path:
-        sub_fold = os.listdir(sub_path + "/cdrom")
+        sub_fold = os.listdir(sub_path + "/cd_rom")
         for sub in sub_fold:
             data = torch.load(
-                sub_path + "/cdrom/" + sub + "/best_model.trch",
+                sub_path + "/cd_rom/" + sub + "/best_model.trch",
                 map_location=torch.device("cpu"),
             )
 
@@ -134,109 +137,111 @@ if __name__ == "__main__":
     for sub_path in args.saved_dderom_path:
         sub_fold = os.listdir(sub_path + "/dde_rom")
         for sub in sub_fold:
-            pod_basis = PODBasis(
-                path= sub_path + "/dde_rom/" + sub + "/dde/saved_data/"
-            )
-            param_ks = PKS()
-            ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
-            list_delays = torch.ones((1,))
-
-            width, depth, activation = 128, 4, torch.nn.SiLU  # 64
-            dderom = DDEROM(
-                delays=list_delays,
-                modes=pod_basis.modes,
-                rom=ks_rom,
-                in_size=nb_modes,
-                out_size=nb_modes,
-                width_size=width,
-                depth=depth,
-                activation=activation,
-            )
-            dderom.load_state_dict(
-                torch.load(
-                    sub_path
-                    + "/dde_rom/"
-                    + sub
-                    + "/dde/saved_data/best_model.pt",
-                    map_location=torch.device("cpu"),
+            if has_subdirectory(sub_path + "/dde_rom/" + sub, "dde") :
+                pod_basis = PODBasis(
+                    path= sub_path + "/dde_rom/" + sub + "/dde/saved_data/"
                 )
-            )
-            dderom = dderom.to(device)
+                param_ks = PKS()
+                ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
+                list_delays = torch.ones((1,))
 
-            trainer = DDETrainer(
-                pod_basis,
-                dderom,
-                lr_init=1,
-                lr_final=1 / 100,
-                saving_path=".",
-                solver=RK4(),
-                create_dir=False,
-            )
+                width, depth, activation = 128, 4, torch.nn.SiLU  # 64
+                dderom = DDEROM(
+                    delays=list_delays,
+                    modes=pod_basis.modes,
+                    rom=ks_rom,
+                    in_size=nb_modes,
+                    out_size=nb_modes,
+                    width_size=width,
+                    depth=depth,
+                    activation=activation,
+                )
+                dderom.load_state_dict(
+                    torch.load(
+                        sub_path
+                        + "/dde_rom/"
+                        + sub
+                        + "/dde/saved_data/best_model.pt",
+                        map_location=torch.device("cpu"),
+                    )
+                )
+                dderom = dderom.to(device)
 
-            dderom.eval()
+                trainer = DDETrainer(
+                    pod_basis,
+                    dderom,
+                    lr_init=1,
+                    lr_final=1 / 100,
+                    saving_path=".",
+                    solver=RK4(),
+                    create_dir=False,
+                )
 
-            ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
-                ts_test, a_test_data, ts_test.shape[0], False
-            )
-            idx = (ts_train >= max(dderom.delays)).nonzero().flatten()[0]
-            dde_rom_testloss.append(
-                loss_fn(dderom_pred[:, :300], dderom_gt[:, :300]).item()
-            )
+                dderom.eval()
 
-            del pod_basis, ks_rom, dderom, trainer
+                ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
+                    ts_test, a_test_data, ts_test.shape[0], False
+                )
+                idx = (ts_train >= max(dderom.delays)).nonzero().flatten()[0]
+                dde_rom_testloss.append(
+                    loss_fn(dderom_pred[:, :300], dderom_gt[:, :300]).item()
+                )
+
+                del pod_basis, ks_rom, dderom, trainer
 
 
     ode_rom_testloss = []
     for sub_path in args.saved_oderom_path:
         sub_fold = os.listdir(sub_path + "/dde_rom")
         for sub in sub_fold:
-            pod_basis = PODBasis(
-                path= sub_path + "/dde_rom/" + sub + "/ode/saved_data/"
-            )
-            param_ks = PKS()
-            ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
-
-            width, depth, activation = 128, 4, torch.nn.SiLU
-            oderom = ODEROM(
-                modes=pod_basis.modes,
-                rom=ks_rom,
-                in_size=nb_modes,
-                out_size=nb_modes,
-                width_size=width,
-                depth=depth,
-                activation=activation,
-            )
-            oderom.load_state_dict(
-                torch.load(
-                    sub_path
-                    + "/dde_rom/"
-                    + sub
-                    + "/ode/saved_data/best_model.pt",
-                    map_location=torch.device("cpu"),
+            if has_subdirectory(sub_path + "/dde_rom/" + sub, "ode") :
+                pod_basis = PODBasis(
+                    path= sub_path + "/dde_rom/" + sub + "/ode/saved_data/"
                 )
-            )
-            oderom = oderom.to(device)
+                param_ks = PKS()
+                ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
 
-            trainer = ODETrainer(
-                pod_basis,
-                oderom,
-                lr_init=1,
-                lr_final=1 / 100,
-                saving_path=".",
-                solver=RK4(),
-                create_dir=False,
-            )
+                width, depth, activation = 128, 4, torch.nn.SiLU
+                oderom = ODEROM(
+                    modes=pod_basis.modes,
+                    rom=ks_rom,
+                    in_size=nb_modes,
+                    out_size=nb_modes,
+                    width_size=width,
+                    depth=depth,
+                    activation=activation,
+                )
+                oderom.load_state_dict(
+                    torch.load(
+                        sub_path
+                        + "/dde_rom/"
+                        + sub
+                        + "/ode/saved_data/best_model.pt",
+                        map_location=torch.device("cpu"),
+                    )
+                )
+                oderom = oderom.to(device)
 
-            oderom.eval()
+                trainer = ODETrainer(
+                    pod_basis,
+                    oderom,
+                    lr_init=1,
+                    lr_final=1 / 100,
+                    saving_path=".",
+                    solver=RK4(),
+                    create_dir=False,
+                )
 
-            ts_aux, oderom_pred, oderom_gt = trainer.evaluate(
-                ts_test, a_test_data, ts_test.shape[0], False
-            )
+                oderom.eval()
 
-            ode_rom_testloss.append(
-                loss_fn(oderom_pred[:, :300], oderom_gt[:, :300]).item()
-            )
-            del pod_basis, ks_rom, oderom, trainer
+                ts_aux, oderom_pred, oderom_gt = trainer.evaluate(
+                    ts_test, a_test_data, ts_test.shape[0], False
+                )
+
+                ode_rom_testloss.append(
+                    loss_fn(oderom_pred[:, :300], oderom_gt[:, :300]).item()
+                )
+                del pod_basis, ks_rom, oderom, trainer
 
     print('dde_rom_testloss', dde_rom_testloss)
     print('ode_rom_testloss',ode_rom_testloss)

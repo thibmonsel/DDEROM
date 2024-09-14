@@ -11,15 +11,15 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"
 
-SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/10_modes_50_patience_lr_0005"
-SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/10_modes_50_patience_lr_0005_ode"
-SAVED_CDROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/10_modes_50_patience_lr_0005"
+SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../meta_data"
+SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../meta_data"
+SAVED_CDROM_PATH="${SCRIPT_DIR}/../../meta_data"
 
 DATASET_SAVE_DIR="${SCRIPT_DIR}/../../dataset_folder"
 OUTPUT_PATH="${SCRIPT_DIR}/../../images"
 DATASET="ks_rom"
 DELAYS="1"
-MODES="10" # 4, 8, 10
+MODES="4" # 4, 8, 10
 
 mkdir -p $OUTPUT_PATH
 
