@@ -12,12 +12,17 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"
 
-SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_3_delays"
-SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_3_delays_ode"
+# SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_3_delays"
+# SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_3_delays_ode"
+
+SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../meta_data"
+SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../meta_data"
+SAVED_CDROM_PATH="${SCRIPT_DIR}/../../meta_data"
+
 DATASET_SAVE_DIR="${SCRIPT_DIR}/../../dataset_folder"
 OUTPUT_PATH="${SCRIPT_DIR}/../../images"
 DATASET="kolmogorov/grid_32"
-DELAYS="3"
+DELAYS="1"
 
 mkdir -p "${OUTPUT_PATH}"
 
