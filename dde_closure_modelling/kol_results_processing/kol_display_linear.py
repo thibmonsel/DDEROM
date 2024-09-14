@@ -129,6 +129,8 @@ if __name__ == "__main__":
     ]
     random.shuffle(ode_dmd_path)
 
+    ode_dmd_path = [dir for dir in filter_directories(ode_dmd_path, "ode")]
+    
     ode_rom.load_state_dict(
         torch.load(
             ode_dmd_path[0] + "/ode/saved_data/last_model.pt",
@@ -136,7 +138,6 @@ if __name__ == "__main__":
         )
     )
 
-    ode_dmd_path = [dir for dir in filter_directories(ode_dmd_path, "ode")]
 
     bool_ar = ts_test > max(dderom.delays) + (ts_test[1] - ts_test[0])
     delay_idx = bool_ar.nonzero()[0] + 1
