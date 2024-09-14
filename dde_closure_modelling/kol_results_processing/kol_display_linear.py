@@ -102,9 +102,8 @@ if __name__ == "__main__":
     ]
     random.shuffle(dderom_path)
 
-    print(dderom_path)
     dderom_path = [dir for dir in filter_directories(dderom_path, "dde")]
-    print(dderom_path)
+
     dderom.load_state_dict(
         torch.load(
             dderom_path[0] + "/dde/saved_data/last_model.pt",
@@ -136,6 +135,8 @@ if __name__ == "__main__":
             map_location=torch.device("cpu"),
         )
     )
+
+    ode_dmd_path = [dir for dir in filter_directories(ode_dmd_path, "ode")]
 
     bool_ar = ts_test > max(dderom.delays) + (ts_test[1] - ts_test[0])
     delay_idx = bool_ar.nonzero()[0] + 1
