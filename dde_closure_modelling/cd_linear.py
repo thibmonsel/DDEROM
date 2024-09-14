@@ -98,7 +98,7 @@ if __name__ == "__main__":
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 3)
     plt.imshow(
-        np.abs(train_data[rdn_idx].cpu().detach().numpy() - l.real.T), label="diff"
+        np.abs(train_data[rdn_idx].cpu().detach().numpy() - prediction.real.T), label="diff"
     )
     plt.colorbar(orientation="horizontal")
     plt.savefig(default_dir + "/training_data.png", bbox_inches="tight", dpi=100)
