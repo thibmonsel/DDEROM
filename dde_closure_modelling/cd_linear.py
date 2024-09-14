@@ -91,7 +91,7 @@ if __name__ == "__main__":
     prediction = np.stack(prediction, axis=1)
 
     plt.subplot(1, 3, 1)
-    plt.imshow(l.real.T, label="Linear Rollout Prediction")
+    plt.imshow(prediction.real.T, label="Linear Rollout Prediction")
     plt.colorbar(orientation="horizontal")
     plt.subplot(1, 3, 2)
     plt.imshow(train_data[rdn_idx].cpu().detach(), label="Truth")
