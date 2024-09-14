@@ -26,7 +26,7 @@ LR=0.001
 
 # You must refer to which model you wish to train ode 
 # and dde for the imcomplete linear model
-MODEL=dde # dde,ode
+MODEL=ode # dde,ode
 
 
 python_filename="dde_linear.py"
@@ -54,7 +54,8 @@ python "${SCRIPT_DIR}/../${python_filename}" \
     --lr="${LR}" \
     --dataset="${DATASET}" \
     --data_saving_path="${DATA_SAVING_DIR}" \
-    --delays="${DELAYS}"
+    --delays="${DELAYS}" \
+    --model="${MODEL}"
 
 # Move output files or handle local execution
 if [ -n "${SLURM_JOB_ID}" ]; then
