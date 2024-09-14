@@ -17,6 +17,13 @@ import argparse
 import matplotlib
 import warnings
 
+def filter_directories(directories, subdirectory_name):
+    filtered_dirs = []
+    for dir in directories :
+        if os.path.isdir(dir + "/" + subdirectory_name):
+            filtered_dirs.append(dir)
+    return filtered_dirs
+
 if __name__ == "__main__":
     matplotlib.use("Agg")
     warnings.filterwarnings("ignore")
@@ -95,6 +102,9 @@ if __name__ == "__main__":
     ]
     random.shuffle(dderom_path)
 
+    print(dderom_path)
+    dderom_path = [dir for dir in filter_directories(dderom_path, "dde")]
+    print(dderom_path)
     dderom.load_state_dict(
         torch.load(
             dderom_path[0] + "/dde/saved_data/last_model.pt",

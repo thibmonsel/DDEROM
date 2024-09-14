@@ -15,6 +15,10 @@ import torch.nn as nn
 import argparse
 import matplotlib
 
+def has_subdirectory(path, sub_directory_name):
+    subdirectory_path = os.path.join(path, sub_directory_name)
+    return os.path.isdir(subdirectory_path)
+
 if __name__ == "__main__":
     matplotlib.use("Agg")
     warnings.filterwarnings("ignore")
@@ -78,79 +82,81 @@ if __name__ == "__main__":
     for sub_path in args.saved_dderom_path:
         sub_fold = os.listdir(sub_path + "/kol_dderom_linear")
         for sub in sub_fold:
-            list_delays = torch.ones((args.delays,))
-            dderom = DDELinearROMKol(
-                delays=list_delays,
-                A=A,
-                hidden_channels=hidden_channels,
-                activation=nn.SiLU,
-            )
-            replace_all_batch_norm_modules_(dderom)
-
-            dderom.load_state_dict(
-                torch.load(
-                    sub_path
-                    + "/kol_dderom_linear/"
-                    + sub
-                    + "/dde/saved_data/best_model.pt",
-                    map_location=torch.device("cpu"),
+            if has_subdirectory(sub_path + "/kol_dderom_linear/" + sub, "dde") :
+                list_delays = torch.ones((args.delays,))
+                dderom = DDELinearROMKol(
+                    delays=list_delays,
+                    A=A,
+                    hidden_channels=hidden_channels,
+                    activation=nn.SiLU,
                 )
-            )
-            dderom = dderom.to(device)
+                replace_all_batch_norm_modules_(dderom)
 
-            trainer = LinearDDETrainer(
-                dderom,
-                lr_init=1,
-                lr_final=1 / 100,
-                saving_path=".",
-                solver=RK4(),
-                create_dir=False,
-            )
+                dderom.load_state_dict(
+                    torch.load(
+                        sub_path
+                        + "/kol_dderom_linear/"
+                        + sub
+                        + "/dde/saved_data/best_model.pt",
+                        map_location=torch.device("cpu"),
+                    )
+                )
+                dderom = dderom.to(device)
 
-            dderom.eval()
+                trainer = LinearDDETrainer(
+                    dderom,
+                    lr_init=1,
+                    lr_final=1 / 100,
+                    saving_path=".",
+                    solver=RK4(),
+                    create_dir=False,
+                )
 
-            ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
-                ts_test, test_data, ts_test.shape[0], True
-            )
-            dde_rom_testloss.append(loss_fn(dderom_pred, dderom_gt).item())
+                dderom.eval()
+
+                ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
+                    ts_test, test_data, ts_test.shape[0], True
+                )
+                dde_rom_testloss.append(loss_fn(dderom_pred, dderom_gt).item())
 
     ode_rom_testloss = []
     for sub_path in args.saved_oderom_path:
         sub_fold = os.listdir(sub_path + "/kol_dderom_linear")
         for sub in sub_fold:
-            dderom = ODELinearROMKol(
-                A=A,
-                hidden_channels=hidden_channels,
-                activation=nn.SiLU,
-            )
-            replace_all_batch_norm_modules_(dderom)
-
-            dderom.load_state_dict(
-                torch.load(
-                    sub_path
-                    + "/kol_dderom_linear/"
-                    + sub
-                    + "/ode/saved_data/best_model.pt",
-                    map_location=torch.device("cpu"),
+            if has_subdirectory(sub_path + "/kol_dderom_linear/" + sub, "ode") :
+                dderom = ODELinearROMKol(
+                    A=A,
+                    hidden_channels=hidden_channels,
+                    activation=nn.SiLU,
                 )
-            )
-            oderom = dderom.to(device)
+                replace_all_batch_norm_modules_(dderom)
 
-            trainer = LinearODETrainer(
-                oderom,
-                lr_init=1,
-                lr_final=1 / 100,
-                saving_path=".",
-                solver=RK4(),
-                create_dir=False,
-            )
+                dderom.load_state_dict(
+                    torch.load(
+                        sub_path
+                        + "/kol_dderom_linear/"
+                        + sub
+                        + "/ode/saved_data/best_model.pt",
+                        map_location=torch.device("cpu"),
+                    )
+                )
+                oderom = dderom.to(device)
 
-            oderom.eval()
+                trainer = LinearODETrainer(
+                    oderom,
+                    lr_init=1,
+                    lr_final=1 / 100,
+                    saving_path=".",
+                    solver=RK4(),
+                    create_dir=False,
+                )
 
-            ts_aux, oderom_pred, oderom_gt = trainer.evaluate(
-                ts_test, test_data, ts_test.shape[0], True
-            )
-            ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
+                oderom.eval()
+
+                ts_aux, oderom_pred, oderom_gt = trainer.evaluate(
+                    ts_test, test_data, ts_test.shape[0], True
+                )
+                ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
 
     data = {
         "MODEL": ["ODEROM", "DDEROM"],
