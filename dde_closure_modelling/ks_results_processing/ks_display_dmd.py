@@ -13,7 +13,7 @@ from torchdde import RK4
 from pydmd import DMD
 
 from cd_rom_public.cd_rom import training_assets
-from cd_rom_public.cd_rom.cdrom import DMDCDROM
+from cd_rom_public.cd_rom.cdrom import LinearCDROM
 from dde_closure_modelling.models import to_tensor
 from dde_closure_modelling.models.models import DDE_DMDROM
 from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
@@ -103,9 +103,9 @@ if __name__ == "__main__":
     )
     dderom = dderom.to(device)
 
-    ### loading DMDCDROM ###
+    ### loading LinearCDROM ###
     n_warmup = 30
-    cd_dmd_rom = DMDCDROM(
+    cd_dmd_rom = LinearCDROM(
         dt,
         train_data.shape[-1],
         dmd,

@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
-from cd_rom_public.cd_rom.cdrom import DMDCDROM
+from cd_rom_public.cd_rom.cdrom import LinearCDROM
 from cd_rom_public.cd_rom import training_assets
 
 from torchdde import RK4
@@ -76,7 +76,7 @@ if __name__ == "__main__":
                 map_location=torch.device("cpu"),
             )
 
-            cd_dmd_rom = DMDCDROM(
+            cd_dmd_rom = LinearCDROM(
                 dt,
                 train_data.shape[-1],
                 dmd,
