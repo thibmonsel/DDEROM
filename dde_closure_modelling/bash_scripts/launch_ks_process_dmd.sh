@@ -32,6 +32,19 @@ python "${SCRIPT_DIR}/../ks_results_processing/ks_compute_mse_dmd.py" \
     --dataset="${DATASET}" \
     --delays="${DELAYS}" \
 
+# GET MSE for KS System
+python "${SCRIPT_DIR}/../ks_results_processing/ks_display_linear_combined.py" \
+    --saved_dderom_path="${SAVED_DDEROM_PATH}" \
+    --saved_cdrom_path="${SAVED_CDROM_PATH}" \
+    --saved_oderom_path="${SAVED_ODEROM_PATH}" \
+    --data_saving_path="${DATASET_SAVE_DIR}" \
+    --dataset="${DATASET}" \
+    --delays="${DELAYS}" \
+    --output_path="${OUTPUT_PATH}" 
+
+
+exit 1 
+
 
 # # Plot visualization of CD-ROM and DDE-ROM
 python "${SCRIPT_DIR}/../ks_results_processing/ks_display_dmd.py" \
