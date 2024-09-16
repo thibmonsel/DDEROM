@@ -9,7 +9,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 
 
-def compare_statistics(data_gt, data_pred, label, datapred2=None):
+def compare_statistics(data_gt, data_pred, label, datapred2=None, datapred3=None):
     nb_modes = data_gt.shape[-1]
     if nb_modes > 10:
         row, col = nb_modes // 5, 5
@@ -40,6 +40,15 @@ def compare_statistics(data_gt, data_pred, label, datapred2=None):
                 label=label[2],
                 linewidth=8.0,
                 color="#ff7f0e",
+            )
+        if datapred3 is not None:
+            sns.kdeplot(
+                data=datapred3[..., i].flatten(),
+                linestyle="--",
+                ax=plt.gca(),
+                label=label[3],
+                linewidth=8.0,
+                color="#FF0000",
             )
         plt.title(r"$\alpha_{:}$".format(i))
     plt.legend()
