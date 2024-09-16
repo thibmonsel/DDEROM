@@ -135,7 +135,7 @@ if __name__ == "__main__":
         dderom.eval()
 
         ts_aux, dderom_pred, dderom_gt = trainer.evaluate(
-            ts_test, test_data, ts_test.shape[0], False
+            ts_test, test_data, ts_test.shape[0], True
         )
 
         ode_trainer = DMDODETrainer(
@@ -150,7 +150,7 @@ if __name__ == "__main__":
         ode_dmd_rom.eval()
 
         ts_aux, oderom_pred, oderom_gt = ode_trainer.evaluate(
-            ts_test, test_data, ts_test.shape[0], False
+            ts_test, test_data, ts_test.shape[0], True
         )
 
         diff = torch.abs(dderom_pred[rdn_idx] - dderom_gt[rdn_idx]).detach().numpy()
@@ -159,7 +159,6 @@ if __name__ == "__main__":
         maxi, mini = min(np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
         colormap = plt.set_cmap("Spectral")
         plt.figure(figsize=(45, 35))
-        plt.suptitle("DMD predictions")
         plt.subplot(2, 5, 1)
         plt.title("Ground Truth")
         plt.imshow(dderom_gt[rdn_idx], extent=[0, 22, ts_aux[-1], ts_aux[0]])
