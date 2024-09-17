@@ -20,8 +20,8 @@ from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import DDE_DMDROM, ODE_DMDROM
 
 if __name__ == "__main__":
-    matplotlib.use("Agg")
-    warnings.filterwarnings("ignore")
+    # matplotlib.use("Agg")
+    # warnings.filterwarnings("ignore")
 
     font = {"size": 35}
     plt.rc("font", **font)
@@ -218,24 +218,24 @@ if __name__ == "__main__":
         plt.imshow(dderom_gt[rdn_idx], extent=[0, 22, ts_aux[-1], ts_aux[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 2)
-        plt.title("DDE-ROM")
+        plt.title("Linear Model with DDE correction")
         plt.imshow(
             dderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_aux[-1], ts_aux[0]]
         )
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 3)
-        plt.title("ROM")
+        plt.title("Linear Model")
         plt.imshow(linear_prediction, extent=[0, 22, ts_aux[-1], ts_aux[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 4)
-        plt.title("Diff ROM & Truth")
+        plt.title("Diff Linear Model & Truth")
         plt.imshow(
             np.abs(dderom_gt[rdn_idx] - linear_prediction[: dderom_gt.shape[1]]),
             extent=[0, 22, ts_aux[-1], ts_aux[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 5)
-        plt.title("Diff DDE-ROM & Truth")
+        plt.title("Diff Linear Model with DDE correction & Truth")
         plt.imshow(diff, vmin=mini, vmax=maxi, extent=[0, 22, ts_aux[-1], ts_aux[0]])
         plt.colorbar(
             location="bottom",
@@ -246,22 +246,22 @@ if __name__ == "__main__":
         plt.imshow(cd_rom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 7)
-        plt.title("CD-ROM")
+        plt.title("Linear Model with CD correction")
         plt.imshow(cd_rom_pred[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 8)
-        plt.title("ROM ")
+        plt.title("Linear Model")
         plt.imshow(linear_prediction, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 9)
-        plt.title("Diff ROM & Truth")
+        plt.title("Diff Linear Model & Truth")
         plt.imshow(
             diff2,
             extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 10)
-        plt.title("Diff CD-ROM & Truth")
+        plt.title("Diff Linear Model with CD correction & Truth")
         plt.imshow(diff2, vmin=mini, vmax=maxi, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
 
@@ -270,24 +270,24 @@ if __name__ == "__main__":
         plt.imshow(oderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 12)
-        plt.title("ODE-ROM")
+        plt.title("Linear Model with ODE correction")
         plt.imshow(
             oderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_test[-1], ts_test[0]]
         )
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 13)
-        plt.title("ROM")
+        plt.title("Linear Model")
         plt.imshow(linear_prediction, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 14)
-        plt.title("Diff ROM & Truth")
+        plt.title("Diff Linear Model & Truth")
         plt.imshow(
             np.abs(oderom_gt[rdn_idx] - linear_prediction[: oderom_gt.shape[1]]),
             extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 15)
-        plt.title("Diff ODE-ROM & Truth")
+        plt.title("Diff Linear Model with ODE correction & Truth")
         plt.imshow(diff3, vmin=mini, vmax=maxi, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.savefig(args.output_path + f"/ks_cd_and_dde_and_ode_linear_predictions_{k}.png")
