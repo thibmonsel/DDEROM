@@ -271,7 +271,7 @@ if __name__ == "__main__":
             plt.colorbar(img1, ax=axes[0, i], vmin=mini0, vmax=maxi0, orientation="horizontal")
 
             img2 = axes[1, i].imshow(dmd_pred[idx], cmap=my_cmap)
-            plt.colorbar(img2, ax=axes[1, i], , vmin=mini0, vmax=maxi0, orientation="horizontal")
+            plt.colorbar(img2, ax=axes[1, i], vmin=mini0, vmax=maxi0, orientation="horizontal")
 
             img3 = axes[2, i].imshow(
                 dderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
