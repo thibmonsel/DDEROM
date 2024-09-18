@@ -39,6 +39,7 @@ echo "Finished computiing MSE"
 python "${SCRIPT_DIR}/../kol_results_processing/kol_display_linear.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
     --saved_oderom_path="${SAVED_ODEROM_PATH}" \
+    --saved_cdrom_path="${SAVED_CDROM_PATH}" \
     --data_saving_path="${DATASET_SAVE_DIR}" \
     --dataset="${DATASET}" \
     --delays="${DELAYS}" \

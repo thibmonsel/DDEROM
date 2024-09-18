@@ -33,7 +33,16 @@ python "${SCRIPT_DIR}/../ks_results_processing/ks_compute_mse_pod.py" \
     --delays="${DELAYS}" \
     --nb_modes="${MODES}"
 
-
+python "${SCRIPT_DIR}/../ks_results_processing/ks_display_pod_combined.py" \
+    --saved_dderom_path="${SAVED_DDEROM_PATH}" \
+    --saved_cdrom_path="${SAVED_CDROM_PATH}" \
+    --saved_oderom_path="${SAVED_ODEROM_PATH}" \
+    --data_saving_path="${DATASET_SAVE_DIR}" \
+    --dataset="${DATASET}" \
+    --delays="${DELAYS}" \
+    --output_path="${OUTPUT_PATH}" \
+    --nb_modes="${MODES}"
+    
 # Plot visualization of CD-ROM and DDE-ROM
 python "${SCRIPT_DIR}/../ks_results_processing/ks_display_pod.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
