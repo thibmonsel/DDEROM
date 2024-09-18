@@ -3,6 +3,9 @@ import numpy as np
 import torch
 from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
+from cd_rom_public.cd_rom.cdrom import LinearCDROMKol
+from torch.utils.data import DataLoader
+from cd_rom_public.cd_rom import training_assets
 
 from functorch.experimental import replace_all_batch_norm_modules_
 from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
@@ -36,6 +39,12 @@ if __name__ == "__main__":
         nargs="+",
         type=str,
         help="A list of paths of the saved models to process",
+    )
+    parser.add_argument(
+        "--saved_cdrom_path",
+        nargs="+",
+        type=str,
+        help="A list of paths of the CD ROM saved models to process",
     )
     parser.add_argument(
         "--dataset",
@@ -72,11 +81,53 @@ if __name__ == "__main__":
     A = A.real.to(device)
     print("Computed Linear Operator...")
 
-    mem_channel_size, hidden_channels = 6, 32
-    n_warmup = 10
-
     test_data = to_tensor(test_data).to(device)
     ts_test = to_tensor(ts_train).to(device)
+
+    cd_rom_testloss = []
+    n_warmup = 10
+    mem_channel_size, hidden_channels = 6, 32
+    for sub_path in args.saved_cdrom_path:
+        sub_fold = os.listdir(sub_path + "/cd_linear/")
+        for sub in sub_fold:
+            data = torch.load(
+                sub_path + "/cd_linear/" + sub + "/best_model.trch",
+                map_location=torch.device("cpu"),
+            )
+
+            cd_dmd_rom = LinearCDROMKol(
+                A,
+                train_data.shape[1:],
+                hidden_channels,
+                mem_channel_size,
+                dt,
+                10 * dt,
+                default_substeps=1,
+                activation=nn.SiLU,
+            )
+
+            cd_dmd_rom.load_state_dict(data["model_state"])
+            cd_dmd_rom = cd_dmd_rom.to(device)
+            loader = DataLoader(
+                training_assets.TensorDatasetWrapper(
+                    test_data, ts_test.shape[0] - n_warmup, n_warmup
+                ),
+                batch_size=16,
+                shuffle=False,
+            )
+
+            cd_dmd_rom.eval()
+            loss1 = []
+            for i, (warmup_data, traj_data) in enumerate(loader):
+                warmup_data, traj_data = warmup_data.to(device), traj_data.to(device)
+                cd_rom_pred = cd_dmd_rom.integrate(
+                    warmup_data, dt, ts_test.shape[0] - n_warmup - 1
+                )
+                cd_rom_pred = cd_rom_pred[..., : cd_dmd_rom.z_size]
+                scalar = loss_fn(cd_rom_pred, traj_data).item()
+                loss1.append(scalar)
+            cd_rom_testloss.append(np.mean(loss1))
+            del cd_dmd_rom
 
     dde_rom_testloss = []
     for sub_path in args.saved_dderom_path:
@@ -158,28 +209,24 @@ if __name__ == "__main__":
                 )
                 ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
 
+    print('dde_rom_testloss', dde_rom_testloss)
+    print('ode_rom_testloss',ode_rom_testloss)
+    print("cd_rom_testloss", cd_rom_testloss)
+
     data = {
-        "MODEL": ["ODEROM", "DDEROM"],
+        "MODEL": ["CDROM", "ODEROM", "DDEROM"],
         "mean_loss": [
+            np.mean(cd_rom_testloss),
             np.mean(ode_rom_testloss),
             np.mean(dde_rom_testloss),
         ],
         "std_loss": [
+            np.std(cd_rom_testloss),
             np.std(ode_rom_testloss),
             np.std(dde_rom_testloss),
         ],
-        "loss_values": [ode_rom_testloss, dde_rom_testloss],
+        "loss_values": [cd_rom_testloss, ode_rom_testloss, dde_rom_testloss],
     }
     # Create DataFrame
     df = pd.DataFrame(data)
     print(df)
-
-    print(dde_rom_testloss)
-    print(ode_rom_testloss)
-
-    print(
-        f"DDE_ROM DMD MSE : {np.mean(dde_rom_testloss)} +/- {np.std(dde_rom_testloss)}"
-    )
-    print(
-        f"ODE_ROM DMD MSE : {np.mean(ode_rom_testloss)} +/- {np.std(ode_rom_testloss)}"
-    )

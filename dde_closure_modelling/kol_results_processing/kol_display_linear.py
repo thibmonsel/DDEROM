@@ -5,6 +5,10 @@ import torch
 from dde_closure_modelling.models.models import to_tensor
 from pydmd import DMD
 from torchdde import RK4
+from cd_rom_public.cd_rom.cdrom import LinearCDROMKol
+from torch.utils.data import DataLoader
+from cd_rom_public.cd_rom import training_assets
+
 from dde_closure_modelling.models.models import ODELinearROMKol, DDELinearROMKol
 from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
 from dde_closure_modelling.trainer.linear_ode_trainer import LinearODETrainer
@@ -35,6 +39,12 @@ if __name__ == "__main__":
         nargs="+",
         type=str,
         help="A list of paths of the saved ODE ROM models to process",
+    )
+    parser.add_argument(
+        "--saved_cdrom_path",
+        nargs="+",
+        type=str,
+        help="A list of paths of the CD ROM saved models to process",
     )
     parser.add_argument(
         "--saved_dderom_path",
@@ -137,7 +147,57 @@ if __name__ == "__main__":
             map_location=torch.device("cpu"),
         )
     )
+    
+    cdrom_linear_path = [
+        os.path.join(args.saved_oderom_path[idx] + "/kol_cdrom_linear/", o)
+        for o in os.listdir(args.saved_oderom_path[idx] + "/kol_cdrom_linear/")
+        if os.path.isdir(
+            os.path.join(args.saved_oderom_path[idx] + "/kol_cdrom_linear/", o)
+        )
+    ]
+    random.shuffle(cdrom_linear_path)
 
+    data = torch.load(
+        cdrom_linear_path[0] + "/best_model.trch",
+        map_location=torch.device("cpu"),
+    )
+
+    cd_dmd_rom = LinearCDROMKol(
+        A,
+        train_data.shape[1:],
+        hidden_channels,
+        mem_channel_size,
+        dt,
+        10 * dt,
+        default_substeps=1,
+        activation=nn.SiLU,
+    )
+
+    cd_dmd_rom.load_state_dict(data["model_state"])
+    cd_dmd_rom = cd_dmd_rom.to(device)
+
+    loader = DataLoader(
+        training_assets.TensorDatasetWrapper(
+            test_data, ts_test.shape[0] - n_warmup, n_warmup
+        ),
+        batch_size=16,
+        shuffle=False,
+    )
+
+    cd_dmd_rom.eval()
+    cd_rom_pred_list, cd_rom_gt_list = [], []
+    for i, (warmup_data, traj_data) in enumerate(loader):
+        warmup_data, traj_data = warmup_data.to(device), traj_data.to(device)
+        cd_rom_pred = cd_dmd_rom.integrate(
+            warmup_data, dt, ts_test.shape[0] - n_warmup - 1
+        )
+        cd_rom_pred = cd_rom_pred[:, :, 0]
+        cd_rom_pred_list.append(cd_rom_pred.cpu().detach())
+        cd_rom_gt_list.append(traj_data)
+
+    cd_rom_pred, cd_rom_gt = torch.concat(cd_rom_pred_list), torch.concat(
+        cd_rom_gt_list
+    )
 
     bool_ar = ts_test > max(dderom.delays) + (ts_test[1] - ts_test[0])
     delay_idx = bool_ar.nonzero()[0] + 1
@@ -192,8 +252,11 @@ if __name__ == "__main__":
 
         diff = torch.abs(dderom_pred[rdn_idx] - dderom_gt[rdn_idx]).detach().numpy()
         diff2 = torch.abs(oderom_pred[rdn_idx] - oderom_gt[rdn_idx]).detach().numpy()
+        diff3 = torch.abs(cd_rom_pred[rdn_idx] - cd_rom_gt[rdn_idx]).detach().numpy()
 
-        mini, maxi = min(np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
+        mini, maxi = min(np.min(diff), np.min(diff2), np.min(diff3)), max(
+            np.max(diff), np.max(diff2), np.max(diff3)
+        )
         my_cmap = sns.color_palette("icefire", as_cmap=True)
 
         font = {"size": 35}
@@ -201,35 +264,42 @@ if __name__ == "__main__":
         cols = [f"t={ts_train[(i+1) * ts_idx]:.3e}s" for i in range(nb_frames)] + [
             f"{ts_train[-1]:.3e}s"
         ]
-        rows = ["Grounth Truth", "ROM", "DDE-ROM", "ODE-ROM"]
+        rows = ["Grounth Truth", "Linear model", "DDE", "ODE", "CD"]
 
-        fig, axes = plt.subplots(nrows=4, ncols=nb_frames, figsize=(35, 35))
+        fig, axes = plt.subplots(nrows=len(rows), ncols=nb_frames, figsize=(35, 35))
 
         for k in range(len(axes)):
-            for ax, col in zip(axes[k], cols):
-                ax.set_title(col, fontsize=1.5 * 32)
+            if k == 0 :
+                for ax, col in zip(axes[k], cols):
+                    ax.set_title(col, fontsize=1.5 * 32)
 
         for ax, row in zip(axes[:, 0], rows):
             ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
 
+        mini0, maxi0 = dderom_gt[rdn_idx, idx].min(), dderom_gt[rdn_idx, idx].max()
         for i in range(nb_frames):
             idx = (i + 1) * ts_idx
 
-            img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], cmap=my_cmap)
+            img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], vmin=mini0, vmax=maxi0, cmap=my_cmap)
             plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
 
-            img2 = axes[1, i].imshow(linear_model_pred[idx], cmap=my_cmap)
+            img2 = axes[1, i].imshow(linear_model_pred[idx], cmap=my_cmap, vmin=mini0, vmax=maxi0)
             plt.colorbar(img2, ax=axes[1, i], orientation="horizontal")
 
             img3 = axes[2, i].imshow(
-                dderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
+                dderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap, vmin=mini0, vmax=maxi0
             )
-            plt.colorbar(img3, ax=axes[2, i], orientation="horizontal")
+            plt.colorbar(img3, ax=axes[2, i],orientation="horizontal")
 
             img4 = axes[3, i].imshow(
-                oderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
+                oderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap, vmin=mini0, vmax=maxi0
             )
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
+
+            img5 = axes[4, i].imshow(
+                cd_rom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap, vmin=mini0, vmax=maxi0
+            )
+            plt.colorbar(img5, ax=axes[4, i], orientation="horizontal")
 
         plt.tight_layout()
         plt.savefig(args.output_path + f"/kolmogorov_flow_linear_predictions_{j}.png")
@@ -237,16 +307,18 @@ if __name__ == "__main__":
 
         rows = [
             "Grounth Truth",
-            "Diff GT & ROM",
-            "Diff GT & DDE-ROM",
-            "Diff GT & ODE-ROM",
+            "Diff GT & Linear model",
+            "Diff GT & DDE",
+            "Diff GT & ODE",
+            "Diff GT & CD"
         ]
-        fig, axes = plt.subplots(nrows=4, ncols=nb_frames, figsize=(35, 35))
+        fig, axes = plt.subplots(nrows=len(rows), ncols=nb_frames, figsize=(35, 35))
 
         for k in range(len(axes)):
-            for ax, col in zip(axes[k], cols):
-                ax.set_title(col, fontsize=1.5 * 32)
-
+            if k == 0 :
+                for ax, col in zip(axes[k], cols):
+                    ax.set_title(col, fontsize=1.5 * 32)
+                    
         for ax, row in zip(axes[:, 0], rows):
             ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
 
@@ -289,6 +361,19 @@ if __name__ == "__main__":
             )
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
 
+            img5 = axes[4, i].imshow(
+                (cd_rom_pred[rdn_idx, idx] - cd_rom_gt[rdn_idx, idx])
+                .abs()
+                .detach()
+                .numpy(),
+                cmap=my_cmap,
+                vmin=mini,
+                vmax=maxi,
+            )
+            plt.colorbar(img4, ax=axes[4, i], orientation="horizontal")
+
         plt.tight_layout()
-        plt.savefig(args.output_path + f"/kolmogorov_flow_linear_diff_predictions_{j}.png")
+        plt.savefig(
+            args.output_path + f"/kolmogorov_flow_linear_diff_predictions_{j}.png"
+        )
         plt.close()
