@@ -167,7 +167,7 @@ if __name__ == "__main__":
         training_assets.TensorDatasetWrapper(
             test_data, ts_test.shape[0] - n_warmup, n_warmup
         ),
-        batch_size=64,
+        batch_size=16,
         shuffle=False,
     )
 
@@ -178,7 +178,7 @@ if __name__ == "__main__":
         cd_rom_pred = cd_dmd_rom.integrate(
             warmup_data, dt, ts_test.shape[0] - n_warmup - 1
         )
-        cd_rom_pred = cd_rom_pred[..., : cd_dmd_rom.z_size]
+        cd_rom_pred = cd_rom_pred[:, :, 0]
         cd_rom_pred_list.append(cd_rom_pred.cpu().detach())
         cd_rom_gt_list.append(traj_data)
 
@@ -251,13 +251,14 @@ if __name__ == "__main__":
         cols = [f"t={ts_train[(i+1) * ts_idx]:.3e}s" for i in range(nb_frames)] + [
             f"{ts_train[-1]:.3e}s"
         ]
-        rows = ["Grounth Truth", "ROM", "DDE-ROM", "ODE-ROM"]
+        rows = ["Grounth Truth", "Linear model", "DDE", "ODE", "CD"]
 
-        fig, axes = plt.subplots(nrows=4, ncols=nb_frames, figsize=(35, 35))
+        fig, axes = plt.subplots(nrows=len(rows), ncols=nb_frames, figsize=(35, 35))
 
         for k in range(len(axes)):
-            for ax, col in zip(axes[k], cols):
-                ax.set_title(col, fontsize=1.5 * 32)
+            if k == 0 :
+                for ax, col in zip(axes[k], cols):
+                    ax.set_title(col, fontsize=1.5 * 32)
 
         for ax, row in zip(axes[:, 0], rows):
             ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
@@ -293,15 +294,17 @@ if __name__ == "__main__":
         rows = [
             "Grounth Truth",
             "Diff GT & ROM",
-            "Diff GT & DDE-ROM",
-            "Diff GT & ODE-ROM",
+            "Diff GT & DDE",
+            "Diff GT & ODE",
+            "Diff GT & CD"
         ]
-        fig, axes = plt.subplots(nrows=4, ncols=nb_frames, figsize=(35, 35))
+        fig, axes = plt.subplots(nrows=len(rows), ncols=nb_frames, figsize=(35, 35))
 
         for k in range(len(axes)):
-            for ax, col in zip(axes[k], cols):
-                ax.set_title(col, fontsize=1.5 * 32)
-
+            if k == 0 :
+                for ax, col in zip(axes[k], cols):
+                    ax.set_title(col, fontsize=1.5 * 32)
+                    
         for ax, row in zip(axes[:, 0], rows):
             ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
 
@@ -344,7 +347,7 @@ if __name__ == "__main__":
             )
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
 
-            img5 = axes[3, i].imshow(
+            img5 = axes[4, i].imshow(
                 (cd_rom_pred[rdn_idx, idx] - cd_rom_gt[rdn_idx, idx])
                 .abs()
                 .detach()
@@ -353,7 +356,7 @@ if __name__ == "__main__":
                 vmin=mini,
                 vmax=maxi,
             )
-            plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
+            plt.colorbar(img4, ax=axes[4, i], orientation="horizontal")
 
         plt.tight_layout()
         plt.savefig(
