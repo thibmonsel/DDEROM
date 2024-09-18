@@ -41,7 +41,10 @@ ks_plot_losses.py
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
-
+histogram.py
+jz_launch.sh
+sshadd.sh 
+spectrum.py
 # Unit test / coverage reports
 htmlcov/
 .tox/
