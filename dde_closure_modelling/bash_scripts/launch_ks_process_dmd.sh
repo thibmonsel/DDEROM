@@ -24,13 +24,13 @@ DELAYS="1"
 mkdir -p $OUTPUT_PATH
 
 # GET MSE for KS System
-python "${SCRIPT_DIR}/../ks_results_processing/ks_compute_mse_dmd.py" \
-    --saved_dderom_path="${SAVED_DDEROM_PATH}" \
-    --saved_cdrom_path="${SAVED_CDROM_PATH}" \
-    --saved_oderom_path="${SAVED_ODEROM_PATH}" \
-    --data_saving_path="${DATASET_SAVE_DIR}" \
-    --dataset="${DATASET}" \
-    --delays="${DELAYS}" \
+# python "${SCRIPT_DIR}/../ks_results_processing/ks_compute_mse_dmd.py" \
+#     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
+#     --saved_cdrom_path="${SAVED_CDROM_PATH}" \
+#     --saved_oderom_path="${SAVED_ODEROM_PATH}" \
+#     --data_saving_path="${DATASET_SAVE_DIR}" \
+#     --dataset="${DATASET}" \
+#     --delays="${DELAYS}" \
 
 # GET MSE for KS System
 python "${SCRIPT_DIR}/../ks_results_processing/ks_display_linear_combined.py" \

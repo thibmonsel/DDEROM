@@ -12,24 +12,34 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 echo "Script dir: ${SCRIPT_DIR}"
 
-SAVED_CDROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_3_delays"
+SAVED_CDROM_PATH="${SCRIPT_DIR}/../../margaret/meta_data/cdrom_kol"
 SAVED_DDEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_1_delays"
 SAVED_ODEROM_PATH="${SCRIPT_DIR}/../../titanic/meta_data/kol_32_2_2_delays_ode"
-DATASET_SAVE_DIR="${SCRIPT_DIR}/../../data" #"${SCRIPT_DIR}/../../dataset_folder"
+DATASET_SAVE_DIR="${SCRIPT_DIR}/../../../data" #"${SCRIPT_DIR}/../../dataset_folder"
 OUTPUT_PATH="${SCRIPT_DIR}/../../images"
-DATASET="kolmogorov/grid_32"
-DELAYS="3"
+DATASET="kolmogorov_32_2" #"kolmogorov/grid_32"
+DELAYS="1"
 
 mkdir -p "${OUTPUT_PATH}"
 
 # GET MSE for Kolmogorov flow
-python "${SCRIPT_DIR}/../kol_results_processing/kol_compute_mse.py" \
+# python "${SCRIPT_DIR}/../kol_results_processing/kol_compute_mse.py" \
+#     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
+#     --saved_oderom_path="${SAVED_ODEROM_PATH}" \
+#     --saved_cdrom_path="${SAVED_CDROM_PATH}" \
+#     --data_saving_path="${DATASET_SAVE_DIR}" \
+#     --dataset="${DATASET}" \
+#     --delays="${DELAYS}"
+
+python "${SCRIPT_DIR}/../kol_results_processing/kol_display_dmd_combined.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \
+    --saved_cdrom_path="${SAVED_CDROM_PATH}" \
     --saved_oderom_path="${SAVED_ODEROM_PATH}" \
     --data_saving_path="${DATASET_SAVE_DIR}" \
     --dataset="${DATASET}" \
-    --delays="${DELAYS}"
-
+    --delays="${DELAYS}" \
+    --output_path="${OUTPUT_PATH}"
+exit 1 
 
 python "${SCRIPT_DIR}/../kol_results_processing/kol_display_dmd.py" \
     --saved_dderom_path="${SAVED_DDEROM_PATH}" \

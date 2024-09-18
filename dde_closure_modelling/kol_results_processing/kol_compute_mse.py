@@ -8,6 +8,9 @@ from functorch.experimental import replace_all_batch_norm_modules_
 from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
 from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
+from cd_rom_public.cd_rom.cdrom import LinearCDROMKol, DMDCDROMNS
+from cd_rom_public.cd_rom import training_assets
+from torch.utils.data import DataLoader
 from torchdde import RK4
 import warnings
 import pandas as pd
@@ -34,9 +37,15 @@ if __name__ == "__main__":
         help="A list of paths of the saved models to process",
     )
     parser.add_argument(
+        "--saved_cdrom_path",
+        nargs="+",
+        type=str,
+        help="A list of paths of the CD ROM saved models to process",
+    )
+    parser.add_argument(
         "--dataset",
         required=True,
-        choices=["kolmogorov/grid_32"],
+        choices=["kolmogorov/grid_32", "kolmogorov_32_2"],
     )
     parser.add_argument("--delays", type=int, required=True)
     args = parser.parse_args()
@@ -55,9 +64,15 @@ if __name__ == "__main__":
     train_data, val_data, test_data = data[train_idx], data[val_idx], data[test_idx]
 
     dt = ts_train[1] - ts_train[0]
-    X = train_data[:, :-1].reshape(-1, test_data.shape[-1] ** 2).T
-    Y = train_data[:, 1:].reshape(-1, test_data.shape[-1] ** 2).T
-    dmd = DMD(svd_rank=64).fit(X, Y)
+
+    print("finished generating data...")
+
+    # Computing train DMD
+    X = train_data[:, :-1].reshape(-1, train_data.shape[-1] ** 2).T
+    Y = train_data[:, 1:].reshape(-1, train_data.shape[-1] ** 2).T
+    dmd = DMD(svd_rank=64, forward_backward=True).fit(X, Y)
+    del X, Y 
+
     A = torch.linalg.multi_dot(
         [
             to_tensor(dmd.modes),
@@ -66,11 +81,53 @@ if __name__ == "__main__":
         ]
     )
     A = A.real.to(device)
-    mem_channel_size, hidden_channels = 6, 32
-    n_warmup = 10
 
     test_data = to_tensor(test_data).to(device)
     ts_test = to_tensor(ts_train).to(device)
+
+    n_warmup = 10
+    mem_channel_size, hidden_channels = 6, 32
+    cd_rom_testloss = []
+    for sub_path in args.saved_cdrom_path:
+        sub_fold = os.listdir(sub_path + "/ns_cdrom_dmd/")
+        for sub in sub_fold:
+            data = torch.load(
+                sub_path + "/ns_cdrom_dmd/" + sub + "/best_model.trch",
+                map_location=torch.device("cpu"),
+            )
+
+            cd_dmd_rom = DMDCDROMNS(
+                A,
+                train_data.shape[1:],
+                hidden_channels,
+                mem_channel_size,
+                dt,
+                10 * dt,
+                default_substeps=1,
+                activation=nn.SiLU,
+            )
+            cd_dmd_rom.load_state_dict(data["model_state"])
+            cd_dmd_rom = cd_dmd_rom.to(device)
+            loader = DataLoader(
+                training_assets.TensorDatasetWrapper(
+                    test_data, ts_test.shape[0] - n_warmup, n_warmup
+                ),
+                batch_size=16,
+                shuffle=False,
+            )
+
+            cd_dmd_rom.eval()
+            loss1 = []
+            for i, (warmup_data, traj_data) in enumerate(loader):
+                warmup_data, traj_data = warmup_data.to(device), traj_data.to(device)
+                cd_rom_pred = cd_dmd_rom.integrate(
+                    warmup_data, dt, ts_test.shape[0] - n_warmup - 1
+                )
+                cd_rom_pred = cd_rom_pred[:, :, 0]
+                scalar = loss_fn(cd_rom_pred, traj_data).item()
+                loss1.append(scalar)
+            cd_rom_testloss.append(np.mean(loss1))
+            del cd_dmd_rom
 
     dde_rom_testloss = []
     for sub_path in args.saved_dderom_path:
@@ -151,16 +208,18 @@ if __name__ == "__main__":
             ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
 
     data = {
-        "MODEL": ["ODEROM", "DDEROM"],
+        "MODEL": ["ODEROM", "DDEROM", "CDROM"],
         "mean_loss": [
             np.mean(ode_rom_testloss),
             np.mean(dde_rom_testloss),
+            np.mean(cd_rom_testloss),
         ],
         "std_loss": [
             np.std(ode_rom_testloss),
             np.std(dde_rom_testloss),
+            np.std(cd_rom_testloss),
         ],
-        "loss_values": [ode_rom_testloss, dde_rom_testloss],
+        "loss_values": [ode_rom_testloss, dde_rom_testloss, cd_rom_testloss],
     }
     # Create DataFrame
     df = pd.DataFrame(data)
@@ -168,7 +227,9 @@ if __name__ == "__main__":
 
     print(dde_rom_testloss)
     print(ode_rom_testloss)
+    print(cd_rom_testloss)
 
+    print(f"CD_ROM DMD MSE : {np.mean(cd_rom_testloss)} +/- {np.std(cd_rom_testloss)}")
     print(
         f"DDE_ROM DMD MSE : {np.mean(dde_rom_testloss)} +/- {np.std(dde_rom_testloss)}"
     )
