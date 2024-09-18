@@ -263,29 +263,30 @@ if __name__ == "__main__":
         for ax, row in zip(axes[:, 0], rows):
             ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
 
+        mini0, maxi0 = dderom_gt[rdn_idx, idx].min(), dderom_gt[rdn_idx, idx].max()
         for i in range(nb_frames):
             idx = (i + 1) * ts_idx
 
             img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], cmap=my_cmap)
-            plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
+            plt.colorbar(img1, ax=axes[0, i], vmin=mini0, vmax=maxi0, orientation="horizontal")
 
             img2 = axes[1, i].imshow(dmd_pred[idx], cmap=my_cmap)
-            plt.colorbar(img2, ax=axes[1, i], orientation="horizontal")
+            plt.colorbar(img2, ax=axes[1, i], , vmin=mini0, vmax=maxi0, orientation="horizontal")
 
             img3 = axes[2, i].imshow(
                 dderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
             )
-            plt.colorbar(img3, ax=axes[2, i], orientation="horizontal")
+            plt.colorbar(img3, ax=axes[2, i], vmin=mini0, vmax=maxi0,orientation="horizontal")
 
             img4 = axes[3, i].imshow(
                 oderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
             )
-            plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
+            plt.colorbar(img4, ax=axes[3, i], vmin=mini0, vmax=maxi0, orientation="horizontal")
 
             img5 = axes[4, i].imshow(
                 cd_rom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
             )
-            plt.colorbar(img5, ax=axes[4, i], orientation="horizontal")
+            plt.colorbar(img5, ax=axes[4, i], vmin=mini0, vmax=maxi0, orientation="horizontal")
 
         plt.tight_layout()
         plt.savefig(args.output_path + f"/kolmogorov_flow_linear_predictions_{j}.png")
