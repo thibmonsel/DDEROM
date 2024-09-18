@@ -177,7 +177,7 @@ if __name__ == "__main__":
     cd_rom_pred, cd_rom_gt = torch.concat(cd_rom_pred_list), torch.concat(cd_rom_gt_list)
 
 
-    for i in range(8):
+    for k in range(8):
         rdn_idx = np.random.randint(0, test_data.shape[0])
         prediction = []
         X0 = test_data[rdn_idx, 0].cpu().detach().numpy()

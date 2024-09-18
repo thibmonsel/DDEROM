@@ -37,7 +37,11 @@ dataset_folder/
 *.manifest
 *.spec
 ks_plot_losses.py
-
+rollout.py
+spectrum.py
+jz_launch.sh
+sshadd.sh
+histogram.py
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
