@@ -231,6 +231,7 @@ if __name__ == "__main__":
         plt.title("Diff Linear Model & Truth")
         plt.imshow(
             np.abs(dderom_gt[rdn_idx] - linear_prediction[: dderom_gt.shape[1]]),
+            vmin=mini, vmax=maxi,
             extent=[0, 22, ts_aux[-1], ts_aux[0]],
         )
         plt.colorbar(location="bottom")
@@ -258,6 +259,7 @@ if __name__ == "__main__":
         plt.imshow(
             diff2,
             extent=[0, 22, ts_test[-1], ts_test[0]],
+             vmin=mini, vmax=maxi,
         )
         plt.colorbar(location="bottom")
         plt.subplot(3, 5, 10)
@@ -282,7 +284,7 @@ if __name__ == "__main__":
         plt.subplot(3, 5, 14)
         plt.title("Diff Linear Model & Truth")
         plt.imshow(
-            np.abs(oderom_gt[rdn_idx] - linear_prediction[: oderom_gt.shape[1]]),
+            np.abs(oderom_gt[rdn_idx] - linear_prediction[: oderom_gt.shape[1]]),  vmin=mini, vmax=maxi,
             extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
