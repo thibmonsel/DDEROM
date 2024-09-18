@@ -58,7 +58,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--dataset",
         required=True,
-        choices=["kolmogorov/grid_32"],
     )
     parser.add_argument("--delays", type=int, required=True)
     args = parser.parse_args()

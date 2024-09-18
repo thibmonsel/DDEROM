@@ -60,7 +60,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--dataset",
         required=True,
-        choices=["ks_rom"],
     )
     parser.add_argument("--delays", type=int, required=True)
     parser.add_argument("--nb_modes", type=int, required=True)
