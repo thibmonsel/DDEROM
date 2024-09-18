@@ -8,7 +8,7 @@ from torchdde import RK4
 from dde_closure_modelling.trainer.dmd_dde_trainer import DMDDDETrainer
 from dde_closure_modelling.trainer.dmd_ode_trainer import DMDODETrainer
 from dde_closure_modelling.models.models import ODE_DMDROM_NS, DDE_DMDROM_NS
-from cd_rom_public.cd_rom.cdrom import DMDCDROMNS
+from cd_rom_public.cd_rom.cdrom import LinearCDROMKol
 from cd_rom_public.cd_rom import training_assets
 from torch.utils.data import DataLoader
 
@@ -137,7 +137,7 @@ if __name__ == "__main__":
     )
 
     mem_channel_size, hidden_channels = 6, 32
-    cd_dmd_rom = DMDCDROMNS(
+    cd_dmd_rom = LinearCDROMKol(
         A,
         train_data.shape[1:],
         hidden_channels,
@@ -283,7 +283,7 @@ if __name__ == "__main__":
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
 
             img5 = axes[4, i].imshow(
-                oderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
+                cd_rom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap
             )
             plt.colorbar(img5, ax=axes[4, i], orientation="horizontal")
 
