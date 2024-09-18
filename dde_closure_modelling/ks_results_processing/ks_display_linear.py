@@ -18,9 +18,10 @@ from dde_closure_modelling.models import to_tensor
 from dde_closure_modelling.models.models import DDELinearROM
 from dde_closure_modelling.trainer.linear_dde_trainer import LinearDDETrainer
 
+
 def filter_directories(directories, subdirectory_name):
     filtered_dirs = []
-    for dir in directories :
+    for dir in directories:
         if os.path.isdir(dir + "/" + subdirectory_name):
             filtered_dirs.append(dir)
     return filtered_dirs
@@ -66,7 +67,9 @@ if __name__ == "__main__":
     loss_fn = torch.nn.MSELoss()
 
     train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
-    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[:, :300]
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[
+        :, :300
+    ]
     ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")[:300]
 
@@ -85,11 +88,16 @@ if __name__ == "__main__":
     random.shuffle(saved_cdrom_path)
 
     sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_linear")
-    sub_fold_cdrom  = os.listdir(saved_cdrom_path[0] + "/cd_linear")
+    sub_fold_cdrom = os.listdir(saved_cdrom_path[0] + "/cd_linear")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_cdrom)
 
-    sub_fold_dderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_dderom], "dde")]
+    sub_fold_dderom = [
+        dir.split("/")[-1]
+        for dir in filter_directories(
+            [saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_dderom], "dde"
+        )
+    ]
 
     idx = np.random.randint(0, len(sub_fold_dderom)) if len(sub_fold_dderom) > 1 else 0
     list_delays = torch.ones((args.delays,))
@@ -106,7 +114,11 @@ if __name__ == "__main__":
         activation=activation,
     )
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dde_linear/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(
+            saved_dderom_path[0]
+            + "/dde_linear/"
+            + sub_fold_dderom[0]
+            + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -127,7 +139,8 @@ if __name__ == "__main__":
 
     idx = np.random.randint(0, len(sub_fold_cdrom))
 
-    data_load = torch.load(saved_cdrom_path[0] + "/cd_linear/" + sub_fold_cdrom[0] + "/best_model.trch",
+    data_load = torch.load(
+        saved_cdrom_path[0] + "/cd_linear/" + sub_fold_cdrom[0] + "/best_model.trch",
         map_location=torch.device("cpu"),
     )
     cd_dmd_rom.load_state_dict(data_load["model_state"])
@@ -145,12 +158,16 @@ if __name__ == "__main__":
     cd_rom_pred_list, cd_rom_gt_list = [], []
     for i, (warmup_data, traj_data) in enumerate(loader):
         warmup_data, traj_data = warmup_data.to(device), traj_data.to(device)
-        cd_rom_pred = cd_dmd_rom.integrate(warmup_data, dt, ts_test.shape[0] - n_warmup - 1)
+        cd_rom_pred = cd_dmd_rom.integrate(
+            warmup_data, dt, ts_test.shape[0] - n_warmup - 1
+        )
         cd_rom_pred = cd_rom_pred[..., : cd_dmd_rom.z_size]
         cd_rom_pred_list.append(cd_rom_pred.cpu().detach())
         cd_rom_gt_list.append(traj_data)
 
-    cd_rom_pred, cd_rom_gt = torch.concat(cd_rom_pred_list), torch.concat(cd_rom_gt_list)
+    cd_rom_pred, cd_rom_gt = torch.concat(cd_rom_pred_list), torch.concat(
+        cd_rom_gt_list
+    )
 
     for i in range(8):
         rdn_idx = np.random.randint(0, test_data.shape[0])

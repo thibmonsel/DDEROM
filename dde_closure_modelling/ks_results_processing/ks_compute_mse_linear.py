@@ -21,6 +21,7 @@ def has_subdirectory(path, sub_directory_name):
     subdirectory_path = os.path.join(path, sub_directory_name)
     return os.path.isdir(subdirectory_path)
 
+
 if __name__ == "__main__":
     matplotlib.use("Agg")
     torch.set_default_dtype(torch.float32)
@@ -58,7 +59,9 @@ if __name__ == "__main__":
     loss_fn = torch.nn.MSELoss()
 
     train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
-    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[:, :300]
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[
+        :, :300
+    ]
     ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")[:300]
 
@@ -115,12 +118,11 @@ if __name__ == "__main__":
             cd_rom_testloss.append(np.mean(loss1))
             del cd_dmd_rom
 
-
     dde_rom_testloss = []
     for sub_path in args.saved_dderom_path:
         sub_fold = os.listdir(sub_path + "/dde_linear")
         for sub in sub_fold:
-            if has_subdirectory(sub_path + "/dde_linear/" + sub, "dde") :
+            if has_subdirectory(sub_path + "/dde_linear/" + sub, "dde"):
                 list_delays = torch.ones((args.delays,))
                 width, depth, activation = 86, 4, torch.nn.SiLU
                 dderom = DDELinearROM(
@@ -162,12 +164,11 @@ if __name__ == "__main__":
                 dde_rom_testloss.append(loss_fn(dderom_pred, dderom_gt).item())
                 del dderom
 
-
     ode_rom_testloss = []
-    for sub_path in args.saved_oderom_path:    
+    for sub_path in args.saved_oderom_path:
         sub_fold = os.listdir(sub_path + "/dde_linear")
         for sub in sub_fold:
-            if has_subdirectory(sub_path + "/dde_linear/" + sub, "ode") :
+            if has_subdirectory(sub_path + "/dde_linear/" + sub, "ode"):
                 width, depth, activation = 86, 4, torch.nn.SiLU
                 oderom = ODELinearROM(
                     dmd=dmd,
@@ -207,8 +208,8 @@ if __name__ == "__main__":
                 ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
                 del oderom
 
-    print('dde_rom_testloss', dde_rom_testloss)
-    print('ode_rom_testloss',ode_rom_testloss)
+    print("dde_rom_testloss", dde_rom_testloss)
+    print("ode_rom_testloss", ode_rom_testloss)
     print("cd_rom_testloss", cd_rom_testloss)
 
     data = {

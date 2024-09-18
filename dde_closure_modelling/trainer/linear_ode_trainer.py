@@ -256,7 +256,6 @@ class LinearODETrainer(BaseTrainer):
 
         return torch.tensor(eval_losses)
 
-
     @staticmethod
     def plot_lr_evol(lr_evol, saving_path):
         plt.plot(

@@ -21,12 +21,14 @@ import argparse
 import matplotlib
 import warnings
 
+
 def filter_directories(directories, subdirectory_name):
     filtered_dirs = []
-    for dir in directories :
+    for dir in directories:
         if os.path.isdir(dir + "/" + subdirectory_name):
             filtered_dirs.append(dir)
     return filtered_dirs
+
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -140,14 +142,14 @@ if __name__ == "__main__":
     random.shuffle(ode_dmd_path)
 
     ode_dmd_path = [dir for dir in filter_directories(ode_dmd_path, "ode")]
-    
+
     ode_rom.load_state_dict(
         torch.load(
             ode_dmd_path[0] + "/ode/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
-    
+
     cdrom_linear_path = [
         os.path.join(args.saved_oderom_path[idx] + "/kol_cdrom_linear/", o)
         for o in os.listdir(args.saved_oderom_path[idx] + "/kol_cdrom_linear/")
@@ -269,7 +271,7 @@ if __name__ == "__main__":
         fig, axes = plt.subplots(nrows=len(rows), ncols=nb_frames, figsize=(35, 35))
 
         for k in range(len(axes)):
-            if k == 0 :
+            if k == 0:
                 for ax, col in zip(axes[k], cols):
                     ax.set_title(col, fontsize=1.5 * 32)
 
@@ -280,24 +282,37 @@ if __name__ == "__main__":
         for i in range(nb_frames):
             idx = (i + 1) * ts_idx
 
-            img1 = axes[0, i].imshow(dderom_gt[rdn_idx, idx], vmin=mini0, vmax=maxi0, cmap=my_cmap)
+            img1 = axes[0, i].imshow(
+                dderom_gt[rdn_idx, idx], vmin=mini0, vmax=maxi0, cmap=my_cmap
+            )
             plt.colorbar(img1, ax=axes[0, i], orientation="horizontal")
 
-            img2 = axes[1, i].imshow(linear_model_pred[idx], cmap=my_cmap, vmin=mini0, vmax=maxi0)
+            img2 = axes[1, i].imshow(
+                linear_model_pred[idx], cmap=my_cmap, vmin=mini0, vmax=maxi0
+            )
             plt.colorbar(img2, ax=axes[1, i], orientation="horizontal")
 
             img3 = axes[2, i].imshow(
-                dderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap, vmin=mini0, vmax=maxi0
+                dderom_pred[rdn_idx, idx].detach().numpy(),
+                cmap=my_cmap,
+                vmin=mini0,
+                vmax=maxi0,
             )
-            plt.colorbar(img3, ax=axes[2, i],orientation="horizontal")
+            plt.colorbar(img3, ax=axes[2, i], orientation="horizontal")
 
             img4 = axes[3, i].imshow(
-                oderom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap, vmin=mini0, vmax=maxi0
+                oderom_pred[rdn_idx, idx].detach().numpy(),
+                cmap=my_cmap,
+                vmin=mini0,
+                vmax=maxi0,
             )
             plt.colorbar(img4, ax=axes[3, i], orientation="horizontal")
 
             img5 = axes[4, i].imshow(
-                cd_rom_pred[rdn_idx, idx].detach().numpy(), cmap=my_cmap, vmin=mini0, vmax=maxi0
+                cd_rom_pred[rdn_idx, idx].detach().numpy(),
+                cmap=my_cmap,
+                vmin=mini0,
+                vmax=maxi0,
             )
             plt.colorbar(img5, ax=axes[4, i], orientation="horizontal")
 
@@ -310,15 +325,15 @@ if __name__ == "__main__":
             "Diff GT & Linear model",
             "Diff GT & DDE",
             "Diff GT & ODE",
-            "Diff GT & CD"
+            "Diff GT & CD",
         ]
         fig, axes = plt.subplots(nrows=len(rows), ncols=nb_frames, figsize=(35, 35))
 
         for k in range(len(axes)):
-            if k == 0 :
+            if k == 0:
                 for ax, col in zip(axes[k], cols):
                     ax.set_title(col, fontsize=1.5 * 32)
-                    
+
         for ax, row in zip(axes[:, 0], rows):
             ax.set_ylabel(row, rotation=90, fontsize=1.5 * 32)
 

@@ -52,7 +52,8 @@ def compare_statistics(data_gt, data_pred, label, datapred2=None, datapred3=None
             )
         plt.title(r"$\alpha_{:}$".format(i))
     plt.legend()
-    
+
+
 def check_split_indices(ys, saving_path, nb_split_indices):
     for i in range(1, nb_split_indices + 1):
         if not os.path.exists(saving_path + f"/train_indices_{i}.pt"):

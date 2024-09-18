@@ -115,12 +115,12 @@ if __name__ == "__main__":
         args.patience,
     )
     hidden_channels = 32
-    if args.model == "dde" :
+    if args.model == "dde":
         dderom = DDELinearROMKol(
             delays=list_delays,
             A=A,
             hidden_channels=hidden_channels,
-            activation=nn.SiLU,    
+            activation=nn.SiLU,
         )
         replace_all_batch_norm_modules_(dderom)
 
@@ -158,18 +158,18 @@ if __name__ == "__main__":
                 "dde_model_name": dderom.__class__.__name__,
                 "dde_model_structure": str(dderom).split("\n"),
                 "model_name": dderom.__class__.__name__,
-                "optimizer_state_dict": trainer.optimizers.state_dict()
-                                }
+                "optimizer_state_dict": trainer.optimizers.state_dict(),
+            }
         }
 
         with open(default_dir + "/dde/hyper_parameters.json", "w") as file:
             json.dump([dic_data], file)
-    
-    if args.model == "ode" :
+
+    if args.model == "ode":
         dderom = ODELinearROMKol(
             A=A,
             hidden_channels=hidden_channels,
-            activation=nn.SiLU,    
+            activation=nn.SiLU,
         )
         replace_all_batch_norm_modules_(dderom)
 
@@ -205,8 +205,8 @@ if __name__ == "__main__":
                 "dde_model_name": dderom.__class__.__name__,
                 "dde_model_structure": str(dderom).split("\n"),
                 "model_name": dderom.__class__.__name__,
-                "optimizer_state_dict": trainer.optimizers.state_dict()
-                                }
+                "optimizer_state_dict": trainer.optimizers.state_dict(),
+            }
         }
 
         with open(default_dir + "/ode/hyper_parameters.json", "w") as file:
@@ -233,7 +233,11 @@ if __name__ == "__main__":
         label="diff",
     )
     plt.colorbar(orientation="horizontal")
-    plt.savefig(default_dir + "/" + str(args.model) + "/training_data.png", bbox_inches="tight", dpi=100)
+    plt.savefig(
+        default_dir + "/" + str(args.model) + "/training_data.png",
+        bbox_inches="tight",
+        dpi=100,
+    )
     plt.close()
 
     dderom.train()
@@ -258,7 +262,8 @@ if __name__ == "__main__":
         loss_test.append(loss_func(ret, ys).cpu().detach().item())
 
     torch.save(
-        torch.tensor(np.mean(loss_test)), default_dir +  "/" + str(args.model) + "/saved_data/test_loss.pt"
+        torch.tensor(np.mean(loss_test)),
+        default_dir + "/" + str(args.model) + "/saved_data/test_loss.pt",
     )
     k = np.random.randint(0, ys.shape[0])
     j = torch.randint(high=ys.shape[1], size=())

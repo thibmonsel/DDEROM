@@ -1,6 +1,6 @@
 from .data_generation import (
     check_split_indices as check_split_indices,
-    compare_statistics as compare_statistics
+    compare_statistics as compare_statistics,
 )
 from .data_generation import (
     run_collocated as run_collocated,

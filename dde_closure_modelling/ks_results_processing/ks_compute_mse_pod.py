@@ -16,9 +16,11 @@ from dde_closure_modelling.trainer.ode_trainer import ODETrainer
 import argparse
 import matplotlib
 
+
 def has_subdirectory(path, sub_directory_name):
     subdirectory_path = os.path.join(path, sub_directory_name)
     return os.path.isdir(subdirectory_path)
+
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -82,7 +84,6 @@ if __name__ == "__main__":
     a_train_data = a_train_data.to(device)
     a_test_data = a_test_data.to(device)
 
-
     print(f"cd rom data shape {a_test_data.shape[1] - n_warmup}, warmup {n_warmup}")
     cd_rom_testloss = []
     for sub_path in args.saved_cdrom_path:
@@ -126,20 +127,18 @@ if __name__ == "__main__":
                 loss1.append(loss_fn(cd_rom_pred[:, :300], traj_data[:, :300]).item())
             cd_rom_testloss.append(np.mean(loss1))
 
-
     print("####################")
     print(cd_rom_testloss)
     print(f"Mean and std of test losses {nb_modes} modes")
     print(f"CD_ROM MSE : {np.mean(cd_rom_testloss)} +/- {np.std(cd_rom_testloss)}")
 
-
     dde_rom_testloss = []
     for sub_path in args.saved_dderom_path:
         sub_fold = os.listdir(sub_path + "/dde_rom")
         for sub in sub_fold:
-            if has_subdirectory(sub_path + "/dde_rom/" + sub, "dde") :
+            if has_subdirectory(sub_path + "/dde_rom/" + sub, "dde"):
                 pod_basis = PODBasis(
-                    path= sub_path + "/dde_rom/" + sub + "/dde/saved_data/"
+                    path=sub_path + "/dde_rom/" + sub + "/dde/saved_data/"
                 )
                 param_ks = PKS()
                 ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
@@ -158,10 +157,7 @@ if __name__ == "__main__":
                 )
                 dderom.load_state_dict(
                     torch.load(
-                        sub_path
-                        + "/dde_rom/"
-                        + sub
-                        + "/dde/saved_data/best_model.pt",
+                        sub_path + "/dde_rom/" + sub + "/dde/saved_data/best_model.pt",
                         map_location=torch.device("cpu"),
                     )
                 )
@@ -189,14 +185,13 @@ if __name__ == "__main__":
 
                 del pod_basis, ks_rom, dderom, trainer
 
-
     ode_rom_testloss = []
     for sub_path in args.saved_oderom_path:
         sub_fold = os.listdir(sub_path + "/dde_rom")
         for sub in sub_fold:
-            if has_subdirectory(sub_path + "/dde_rom/" + sub, "ode") :
+            if has_subdirectory(sub_path + "/dde_rom/" + sub, "ode"):
                 pod_basis = PODBasis(
-                    path= sub_path + "/dde_rom/" + sub + "/ode/saved_data/"
+                    path=sub_path + "/dde_rom/" + sub + "/ode/saved_data/"
                 )
                 param_ks = PKS()
                 ks_rom = QuadraticGalerkinROM(pod_basis, param_ks)
@@ -213,10 +208,7 @@ if __name__ == "__main__":
                 )
                 oderom.load_state_dict(
                     torch.load(
-                        sub_path
-                        + "/dde_rom/"
-                        + sub
-                        + "/ode/saved_data/best_model.pt",
+                        sub_path + "/dde_rom/" + sub + "/ode/saved_data/best_model.pt",
                         map_location=torch.device("cpu"),
                     )
                 )
@@ -243,8 +235,8 @@ if __name__ == "__main__":
                 )
                 del pod_basis, ks_rom, oderom, trainer
 
-    print('dde_rom_testloss', dde_rom_testloss)
-    print('ode_rom_testloss',ode_rom_testloss)
+    print("dde_rom_testloss", dde_rom_testloss)
+    print("ode_rom_testloss", ode_rom_testloss)
     print("cd_rom_testloss", cd_rom_testloss)
 
     data = {

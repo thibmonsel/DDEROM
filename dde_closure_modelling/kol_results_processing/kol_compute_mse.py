@@ -18,9 +18,11 @@ import torch.nn as nn
 import argparse
 import matplotlib
 
+
 def has_subdirectory(path, sub_directory_name):
     subdirectory_path = os.path.join(path, sub_directory_name)
     return os.path.isdir(subdirectory_path)
+
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -133,7 +135,7 @@ if __name__ == "__main__":
     for sub_path in args.saved_dderom_path:
         sub_fold = os.listdir(sub_path + "/kol_dderom_linear")
         for sub in sub_fold:
-            if has_subdirectory(sub_path + "/kol_dderom_linear/" + sub, "dde") :
+            if has_subdirectory(sub_path + "/kol_dderom_linear/" + sub, "dde"):
                 list_delays = torch.ones((args.delays,))
                 dderom = DDELinearROMKol(
                     delays=list_delays,
@@ -174,7 +176,7 @@ if __name__ == "__main__":
     for sub_path in args.saved_oderom_path:
         sub_fold = os.listdir(sub_path + "/kol_dderom_linear")
         for sub in sub_fold:
-            if has_subdirectory(sub_path + "/kol_dderom_linear/" + sub, "ode") :
+            if has_subdirectory(sub_path + "/kol_dderom_linear/" + sub, "ode"):
                 dderom = ODELinearROMKol(
                     A=A,
                     hidden_channels=hidden_channels,
@@ -209,8 +211,8 @@ if __name__ == "__main__":
                 )
                 ode_rom_testloss.append(loss_fn(oderom_pred, oderom_gt).item())
 
-    print('dde_rom_testloss', dde_rom_testloss)
-    print('ode_rom_testloss',ode_rom_testloss)
+    print("dde_rom_testloss", dde_rom_testloss)
+    print("ode_rom_testloss", ode_rom_testloss)
     print("cd_rom_testloss", cd_rom_testloss)
 
     data = {

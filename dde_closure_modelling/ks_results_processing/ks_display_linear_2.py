@@ -16,9 +16,10 @@ import warnings
 import argparse
 import matplotlib
 
+
 def filter_directories(directories, subdirectory_name):
     filtered_dirs = []
-    for dir in directories :
+    for dir in directories:
         if os.path.isdir(dir + "/" + subdirectory_name):
             filtered_dirs.append(dir)
     return filtered_dirs
@@ -58,7 +59,9 @@ if __name__ == "__main__":
     loss_fn = torch.nn.MSELoss()
 
     train_data = np.load(args.data_saving_path + "/" + args.dataset + "/train_data.npy")
-    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[:, :300]
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[
+        :, :300
+    ]
     ts_train = np.load(args.data_saving_path + "/" + args.dataset + "/train_ts.npy")
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")[:300]
 
@@ -70,19 +73,29 @@ if __name__ == "__main__":
     X = train_data[:, :-1].reshape(-1, 128).T
     Y = train_data[:, 1:].reshape(-1, 128).T
     dmd = DMD(svd_rank=40).fit(X, Y)
-    
+
     saved_oderom_path = args.saved_oderom_path
     saved_dderom_path = args.saved_dderom_path
     random.shuffle(saved_dderom_path)
     random.shuffle(saved_oderom_path)
 
     sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_linear")
-    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dde_linear")
+    sub_fold_oderom = os.listdir(saved_oderom_path[0] + "/dde_linear")
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 
-    sub_fold_dderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_dderom], "dde")]
-    sub_fold_oderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_oderom], "ode")]
+    sub_fold_dderom = [
+        dir.split("/")[-1]
+        for dir in filter_directories(
+            [saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_dderom], "dde"
+        )
+    ]
+    sub_fold_oderom = [
+        dir.split("/")[-1]
+        for dir in filter_directories(
+            [saved_dderom_path[0] + "/dde_linear/" + l for l in sub_fold_oderom], "ode"
+        )
+    ]
 
     idx = np.random.randint(0, len(sub_fold_dderom)) if len(sub_fold_dderom) > 1 else 0
     list_delays = torch.ones((args.delays,))
@@ -99,7 +112,11 @@ if __name__ == "__main__":
         activation=activation,
     )
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dde_linear/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(
+            saved_dderom_path[0]
+            + "/dde_linear/"
+            + sub_fold_dderom[0]
+            + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -117,7 +134,11 @@ if __name__ == "__main__":
     )
 
     ode_dmd_rom.load_state_dict(
-        torch.load(saved_oderom_path[0] + "/dde_linear/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
+        torch.load(
+            saved_oderom_path[0]
+            + "/dde_linear/"
+            + sub_fold_oderom[0]
+            + "/ode/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -206,7 +227,8 @@ if __name__ == "__main__":
         plt.subplot(2, 5, 7)
         plt.title("ODE-ROM")
         plt.imshow(
-            oderom_pred[rdn_idx].detach().numpy(), extent=[0, 22, ts_test[-1], ts_test[0]]
+            oderom_pred[rdn_idx].detach().numpy(),
+            extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 8)

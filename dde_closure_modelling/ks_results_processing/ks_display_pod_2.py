@@ -19,22 +19,25 @@ from dde_closure_modelling.models.pod_basis import PODBasis
 from dde_closure_modelling.trainer.dde_trainer import DDETrainer
 from dde_closure_modelling.trainer.ode_trainer import ODETrainer
 
+
 def filter_directories(directories, subdirectory_name):
     filtered_dirs = []
-    for dir in directories :
+    for dir in directories:
         if os.path.isdir(dir + "/" + subdirectory_name):
             filtered_dirs.append(dir)
     return filtered_dirs
 
+
 def filter_directories(directories, subdirectory_name):
     filtered_dirs = []
-    
+
     for directory in directories:
         subdirectory_path = os.path.join(directory, subdirectory_name)
         if os.path.isdir(subdirectory_path):
             filtered_dirs.append(directory)
-    
+
     return filtered_dirs
+
 
 if __name__ == "__main__":
     matplotlib.use("Agg")
@@ -72,7 +75,9 @@ if __name__ == "__main__":
     np.random.seed(np.random.randint(0, 1000))
 
     device = "cpu"
-    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[:, :300]
+    test_data = np.load(args.data_saving_path + "/" + args.dataset + "/test_data.npy")[
+        :, :300
+    ]
     ts_test = np.load(args.data_saving_path + "/" + args.dataset + "/ts_test.npy")[:300]
     ts_test = to_tensor(ts_test).to(device)
     dt = ts_test[1] - ts_test[0]
@@ -84,22 +89,34 @@ if __name__ == "__main__":
     random.shuffle(saved_oderom_path)
 
     sub_fold_dderom = os.listdir(saved_dderom_path[0] + "/dde_rom")
-    sub_fold_oderom  = os.listdir(saved_oderom_path[0] + "/dde_rom")
+    sub_fold_oderom = os.listdir(saved_oderom_path[0] + "/dde_rom")
 
-    sub_fold_dderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_dderom], "dde")]
-    sub_fold_oderom = [dir.split('/')[-1] for dir in filter_directories([saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_oderom], "ode")]
+    sub_fold_dderom = [
+        dir.split("/")[-1]
+        for dir in filter_directories(
+            [saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_dderom], "dde"
+        )
+    ]
+    sub_fold_oderom = [
+        dir.split("/")[-1]
+        for dir in filter_directories(
+            [saved_dderom_path[0] + "/dde_rom/" + l for l in sub_fold_oderom], "ode"
+        )
+    ]
 
     random.shuffle(sub_fold_dderom)
     random.shuffle(sub_fold_oderom)
 
-    pod_path = saved_dderom_path[0] + "/dde_rom/" + sub_fold_dderom[0] + "/dde/saved_data/"
+    pod_path = (
+        saved_dderom_path[0] + "/dde_rom/" + sub_fold_dderom[0] + "/dde/saved_data/"
+    )
     V = rom.PODBasis(path=pod_path)
     KS_system = KS.ParametricKS()
 
     a_test_data = to_tensor(V.reduce(test_data.reshape(-1, test_data.shape[-1]).T)).T
     a_test_data = a_test_data.reshape(test_data.shape[0], ts_test.shape[0], -1)
     a_test_data = a_test_data.to(device)
-        
+
     idx = np.random.randint(0, len(sub_fold_dderom))
 
     ### loading DDE
@@ -122,7 +139,11 @@ if __name__ == "__main__":
     )
 
     dderom.load_state_dict(
-        torch.load(saved_dderom_path[0] + "/dde_rom/"+ sub_fold_dderom[0]  + "/dde/saved_data/last_model.pt",
+        torch.load(
+            saved_dderom_path[0]
+            + "/dde_rom/"
+            + sub_fold_dderom[0]
+            + "/dde/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -139,9 +160,13 @@ if __name__ == "__main__":
         depth=depth,
         activation=activation,
     )
-    
+
     oderom.load_state_dict(
-        torch.load(saved_oderom_path[0] + "/dde_rom/"+ sub_fold_oderom[0]  + "/ode/saved_data/last_model.pt",
+        torch.load(
+            saved_oderom_path[0]
+            + "/dde_rom/"
+            + sub_fold_oderom[0]
+            + "/ode/saved_data/last_model.pt",
             map_location=torch.device("cpu"),
         )
     )
@@ -175,7 +200,9 @@ if __name__ == "__main__":
             ts_test, a_test_data, ts_test.shape[0], False
         )
 
-        reconstruct_oderom_pred = pod_basis.reconstruct(oderom_pred.cpu().detach().numpy())
+        reconstruct_oderom_pred = pod_basis.reconstruct(
+            oderom_pred.cpu().detach().numpy()
+        )
         reconstruct_oderom_gt = pod_basis.reconstruct(oderom_gt.cpu().detach().numpy())
         print(
             "reconstruct_oderom_pred reconstruct_oderom_gt",
@@ -198,7 +225,9 @@ if __name__ == "__main__":
         ts_aux, dderom_pred, dderom_gt = dde_trainer.evaluate(
             ts_test, a_test_data, ts_test.shape[0], False
         )
-        reconstruct_dderom_pred = pod_basis.reconstruct(dderom_pred.cpu().detach().numpy())
+        reconstruct_dderom_pred = pod_basis.reconstruct(
+            dderom_pred.cpu().detach().numpy()
+        )
         reconstruct_dderom_gt = pod_basis.reconstruct(dderom_gt.cpu().detach().numpy())
         print(
             "reconstruct_dderom_pred reconstruct_dderom_gt",
@@ -222,18 +251,26 @@ if __name__ == "__main__":
             reconstruct_dderom_rom_pred.shape,
         )
 
-        reconstruct_a_test_data = pod_basis.reconstruct(a_test_data.cpu().detach().numpy())
+        reconstruct_a_test_data = pod_basis.reconstruct(
+            a_test_data.cpu().detach().numpy()
+        )
         print("reconstruct_a_test_data", reconstruct_a_test_data.shape)
 
         diff = np.abs(reconstruct_dderom_gt[rdn_idx] - reconstruct_dderom_pred[rdn_idx])
-        diff2 = np.abs(reconstruct_oderom_gt[rdn_idx] - reconstruct_oderom_pred[rdn_idx])
+        diff2 = np.abs(
+            reconstruct_oderom_gt[rdn_idx] - reconstruct_oderom_pred[rdn_idx]
+        )
 
-        mini, maxi = min(0, np.min(diff), np.min(diff2)), max(np.max(diff), np.max(diff2))
+        mini, maxi = min(0, np.min(diff), np.min(diff2)), max(
+            np.max(diff), np.max(diff2)
+        )
         colormap = plt.set_cmap("Spectral")
         plt.figure(figsize=(45, 35))
         plt.subplot(2, 5, 1)
         plt.title("Ground Truth ")
-        plt.imshow(reconstruct_dderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
+        plt.imshow(
+            reconstruct_dderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]]
+        )
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 2)
         plt.title("DDE-ROM")
@@ -244,13 +281,16 @@ if __name__ == "__main__":
         plt.subplot(2, 5, 3)
         plt.title("ROM")
         plt.imshow(
-            reconstruct_dderom_rom_pred[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]]
+            reconstruct_dderom_rom_pred[rdn_idx],
+            extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 4)
         plt.title(f"Diff ROM & Truth")
         plt.imshow(
-            np.abs(reconstruct_a_test_data[rdn_idx] - reconstruct_dderom_rom_pred[rdn_idx]),
+            np.abs(
+                reconstruct_a_test_data[rdn_idx] - reconstruct_dderom_rom_pred[rdn_idx]
+            ),
             vmin=mini,
             vmax=maxi,
             extent=[0, 22, ts_test[-1], ts_test[0]],
@@ -265,7 +305,9 @@ if __name__ == "__main__":
 
         plt.subplot(2, 5, 6)
         plt.title("Ground Truth")
-        plt.imshow(reconstruct_oderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]])
+        plt.imshow(
+            reconstruct_oderom_gt[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]]
+        )
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 7)
         plt.title("ODE-ROM")
@@ -276,25 +318,29 @@ if __name__ == "__main__":
         plt.subplot(2, 5, 8)
         plt.title("ROM")
         plt.imshow(
-            reconstruct_oderom_rom_pred[rdn_idx], extent=[0, 22, ts_test[-1], ts_test[0]]
+            reconstruct_oderom_rom_pred[rdn_idx],
+            extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 9)
         plt.title("Diff ROM & Truth")
         plt.imshow(
-            np.abs(reconstruct_oderom_rom_pred[rdn_idx] - reconstruct_oderom_gt[rdn_idx]),
+            np.abs(
+                reconstruct_oderom_rom_pred[rdn_idx] - reconstruct_oderom_gt[rdn_idx]
+            ),
             vmin=mini,
             vmax=maxi,
             extent=[0, 22, ts_test[-1], ts_test[0]],
         )
         plt.colorbar(location="bottom")
         plt.subplot(2, 5, 10)
-        plt.title(f"Diff ODE-ROM & Truth ")  
+        plt.title(f"Diff ODE-ROM & Truth ")
         plt.imshow(diff2, vmin=mini, vmax=maxi, extent=[0, 22, ts_test[-1], ts_test[0]])
         plt.colorbar(location="bottom")
         plt.tight_layout()
         plt.savefig(
-            args.output_path + f"/ks_ode_and_dde_rom_{nb_modes}_modes_full_state_predictions_{i}.png"
+            args.output_path
+            + f"/ks_ode_and_dde_rom_{nb_modes}_modes_full_state_predictions_{i}.png"
         )
         plt.close()
 
@@ -326,13 +372,14 @@ if __name__ == "__main__":
                 label=f"ODEROM ",
                 linewidth=8.0,
             )
-           
+
             plt.title(r"$a_{:}$".format(j))
             plt.xlabel("t")
         plt.legend()
         plt.tight_layout()
         plt.savefig(
-            args.output_path + "/ks_ode_and_dde_rom_{}_modes_predictions_{}.png".format(nb_modes, i)
+            args.output_path
+            + "/ks_ode_and_dde_rom_{}_modes_predictions_{}.png".format(nb_modes, i)
         )
         plt.close()
 
@@ -344,5 +391,8 @@ if __name__ == "__main__":
             dderom_pred.detach().numpy(),
         )
         plt.tight_layout()
-        plt.savefig(args.output_path + "/ks_ode_and_dde_rom_{}_modes_pdf_{}.png".format(nb_modes, i))
+        plt.savefig(
+            args.output_path
+            + "/ks_ode_and_dde_rom_{}_modes_pdf_{}.png".format(nb_modes, i)
+        )
         plt.close()
