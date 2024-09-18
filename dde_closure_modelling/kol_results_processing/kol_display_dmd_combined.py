@@ -147,7 +147,6 @@ if __name__ == "__main__":
         default_substeps=1,
         activation=nn.SiLU,
     )
-    print(cd_dmd_rom)
     cd_dmd_rom = cd_dmd_rom.to(device)
 
     cd_dmd_rom_path = [
