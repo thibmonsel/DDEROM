@@ -148,3 +148,4 @@ For processing Kolmogorov flow imperfect linear trained models :
 ```bash 
 bash dde_closure_modelling/bash_scripts/launch_kol_process.sh
 ``` 
+# thibmonsel
